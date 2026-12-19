@@ -38,6 +38,9 @@ class AnisApp : Application() {
 
     val recitersApi by lazy { Mp3QuranApi() }
 
+    /** The Uthmani text, bundled in assets and parsed once. */
+    val quranRepo by lazy { com.anis.app.data.quran.QuranRepository(assets) }
+
     /** Prayer times are computed offline from the saved coordinates. */
     val prayerRepo by lazy { PrayerRepository() }
     val locationProvider by lazy { LocationProvider(this) }

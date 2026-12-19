@@ -86,4 +86,24 @@
     <string name="adhan_stop">Stop the adhan</string>
     <string name="adhan_channel_name">Adhan</string>
     <string name="adhan_channel_desc">Prayer time alerts</string>
+    <string name="quran_title">Quran</string>
+    <string name="quran_offline_note">The text ships with the app and works offline</string>
+    <string name="quran_loading">Preparing the Quran…</string>
+    <string name="quran_error">Could not load the Quran text</string>
+    <string name="quran_search_hint">Search the Quran</string>
+    <string name="quran_results">Results</string>
+    <string name="quran_no_results">No results</string>
+    <string name="quran_surah">Surah %1$s</string>
+    <string name="quran_ayah_count">%1$d ayahs</string>
+    <string name="quran_basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</string>
+    <string name="quran_play_ayah">Play this ayah</string>
+    <string name="quran_bookmark">Bookmark this ayah</string>
+    <string name="quran_continue">Continue reading</string>
+    <string name="quran_continue_at">%1$s · ayah %2$d</string>
+    <string name="quran_open">Open</string>
+    <string name="quran_back">Back</string>
+    <string name="quran_reciter">Mishary Rashid Alafasy</string>
+    <string name="listen_offline">No network connection, and the reciter list comes from the internet.</string>
+    <string name="listen_offline_hint">The whole Quran reads offline from Quran on the home screen.</string>
+    <string name="prayer_audio_credit">Adhan: Beautiful adhan — Adam-synagda, Wikimedia Commons, CC0 1.0</string>
 </resources>

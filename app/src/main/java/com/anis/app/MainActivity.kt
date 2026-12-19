@@ -55,6 +55,8 @@ class MainActivity : ComponentActivity() {
             }
             var dark by remember { mutableStateOf(app.darkTheme) }
             var tab by remember { mutableStateOf(AnisTab.HOME) }
+            // Non-null while the reader is open; it sits over the tabs so the bottom bar keeps its place.
+            var readerSurah by remember { mutableStateOf<Int?>(null) }
             AnisTheme(dark = dark) {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     AnisRoot(
@@ -65,7 +67,10 @@ class MainActivity : ComponentActivity() {
                             app.darkTheme = dark
                         },
                         tab = tab,
-                        onTab = { tab = it }
+                        onTab = { tab = it },
+                        readerSurah = readerSurah,
+                        onOpenSurah = { s, _ -> readerSurah = s },
+                        onCloseReader = { readerSurah = null }
                     )
                 }
             }
@@ -79,7 +84,10 @@ private fun AnisRoot(
     dark: Boolean,
     onToggleTheme: () -> Unit,
     tab: AnisTab,
-    onTab: (AnisTab) -> Unit
+    onTab: (AnisTab) -> Unit,
+    readerSurah: Int?,
+    onOpenSurah: (Int, Int) -> Unit,
+    onCloseReader: () -> Unit
 ) {
     val playback by PlayerHolder.state.collectAsState()
     // The controller is polled while the app is on screen; the service keeps playing regardless.
@@ -91,7 +99,14 @@ private fun AnisRoot(
     }
     Box(modifier = Modifier.fillMaxSize()) {
         Box(modifier = Modifier.fillMaxSize().padding(bottom = 96.dp)) {
-            when (tab) {
+            if (readerSurah != null) {
+                com.anis.app.ui.screens.QuranScreen(
+                    app = app,
+                    surah = readerSurah?.takeIf { it > 0 },
+                    onOpenSurah = onOpenSurah,
+                    onBack = onCloseReader
+                )
+            } else when (tab) {
                 AnisTab.HOME -> HomeScreen(
                     app = app,
                     playback = playback,
@@ -99,7 +114,8 @@ private fun AnisRoot(
                     onToggleTheme = onToggleTheme,
                     onOpenListening = { onTab(AnisTab.LISTEN) },
                     onOpenPrayer = { onTab(AnisTab.PRAYER) },
-                    onOpenAzkar = { onTab(AnisTab.AZKAR) }
+                    onOpenAzkar = { onTab(AnisTab.AZKAR) },
+                    onOpenQuran = { onOpenSurah(0, 1) }
                 )
                 AnisTab.LISTEN -> ListeningScreen(app = app, playback = playback)
                 AnisTab.LIBRARY -> LibraryScreen(app = app, playback = playback, onOpenListening = { onTab(AnisTab.LISTEN) })

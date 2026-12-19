@@ -86,4 +86,24 @@
     <string name="adhan_stop">إيقاف الأذان</string>
     <string name="adhan_channel_name">الأذان</string>
     <string name="adhan_channel_desc">تنبيه أوقات الصلاة</string>
+    <string name="quran_title">المصحف</string>
+    <string name="quran_offline_note">النص داخل التطبيق، يعمل بدون إنترنت</string>
+    <string name="quran_loading">جارٍ تحضير المصحف…</string>
+    <string name="quran_error">تعذر تحميل نص المصحف</string>
+    <string name="quran_search_hint">ابحث في المصحف</string>
+    <string name="quran_results">نتائج البحث</string>
+    <string name="quran_no_results">لا نتائج</string>
+    <string name="quran_surah">سورة %1$s</string>
+    <string name="quran_ayah_count">%1$d آية</string>
+    <string name="quran_basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</string>
+    <string name="quran_play_ayah">تشغيل الآية</string>
+    <string name="quran_bookmark">حفظ الآية</string>
+    <string name="quran_continue">متابعة القراءة</string>
+    <string name="quran_continue_at">سورة %1$s · الآية %2$d</string>
+    <string name="quran_open">افتح</string>
+    <string name="quran_back">رجوع</string>
+    <string name="quran_reciter">مشاري راشد العفاسي</string>
+    <string name="listen_offline">لا يوجد اتصال بالشبكة، وقائمة القرّاء تُجلب من الإنترنت.</string>
+    <string name="listen_offline_hint">المصحف كاملًا يُقرأ بدون إنترنت من المصحف في الرئيسية.</string>
+    <string name="prayer_audio_credit">الأذان: Beautiful adhan — Adam-synagda، ويكيميديا كومنز، CC0 1.0</string>
 </resources>

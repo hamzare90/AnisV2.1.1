@@ -56,7 +56,8 @@ fun HomeScreen(
     onToggleTheme: () -> Unit,
     onOpenListening: () -> Unit,
     onOpenPrayer: () -> Unit,
-    onOpenAzkar: () -> Unit
+    onOpenAzkar: () -> Unit,
+    onOpenQuran: () -> Unit
 ) {
     val c = AnisTheme.colors
     val locale = Locale.getDefault()
@@ -136,6 +137,7 @@ fun HomeScreen(
             ) {
                 row.forEach { (title, subtitle, icon) ->
                     val onClick: () -> Unit = when (title) {
+                        R.string.home_tile_quran -> onOpenQuran
                         R.string.home_tile_azkar -> onOpenAzkar
                         R.string.home_tile_adhan, R.string.home_tile_qibla -> onOpenPrayer
                         R.string.home_tile_night -> onToggleTheme
@@ -146,7 +148,9 @@ fun HomeScreen(
                         subtitle = stringResource(subtitle),
                         icon = icon,
                         highlighted = title == R.string.home_tile_quran,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag(if (title == R.string.home_tile_quran) "home_tile_quran" else "home_tile"),
                         onClick = onClick
                     )
                 }

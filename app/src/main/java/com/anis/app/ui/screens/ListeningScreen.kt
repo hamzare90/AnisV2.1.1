@@ -80,7 +80,10 @@ fun ListeningScreen(app: AnisApp, playback: PlaybackState) {
     suspend fun load() {
         loading = true
         failed = false
-        val result = app.recitersApi.reciters()
+        // Never leave the list on a spinner: the request has its own timeout and a visible retry.
+        val result = runCatching {
+            kotlinx.coroutines.withTimeout(20_000) { app.recitersApi.reciters().getOrThrow() }
+        }
         result.onSuccess { reciters = it }.onFailure { failed = true }
         loading = false
     }
@@ -183,8 +186,11 @@ fun ListeningScreen(app: AnisApp, playback: PlaybackState) {
         SectionTitle(stringResource(R.string.listen_reciters))
         when {
             loading -> Text(stringResource(R.string.listen_loading), color = c.textSecondary)
-            failed -> Column {
+            failed -> Column(modifier = Modifier.testTag("listen_offline")) {
                 Text(stringResource(R.string.listen_error), color = MaterialTheme.colorScheme.error)
+                Spacer(Modifier.height(6.dp))
+                Text(stringResource(R.string.listen_offline), fontSize = 12.sp, color = c.textSecondary)
+                Text(stringResource(R.string.listen_offline_hint), fontSize = 12.sp, color = c.textSecondary)
                 TextButton(onClick = { scope.launch { load() } }) { Text(stringResource(R.string.listen_retry)) }
             }
             else -> LazyColumn(modifier = Modifier.fillMaxSize().testTag("listen_reciter_list")) {

@@ -1,0 +1,388 @@
+package com.anis.app.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.anis.app.AnisApp
+import com.anis.app.R
+import com.anis.app.audio.PlayerHolder
+import com.anis.app.data.SurahNames
+import com.anis.app.data.Track
+import com.anis.app.data.quran.Ayah
+import com.anis.app.data.quran.QuranRepository
+import com.anis.app.data.settings.UserSettings
+import com.anis.app.ui.components.GlassCard
+import com.anis.app.ui.components.SectionTitle
+import com.anis.app.ui.theme.AnisTheme
+import kotlinx.coroutines.launch
+
+/**
+ * The reader. The text ships inside the app, so this screen works with the radio off; the recitation
+ * is streamed per ayah from cdn.islamic.network, which is the one part that needs a connection.
+ */
+@Composable
+fun QuranScreen(
+    app: AnisApp,
+    surah: Int?,
+    onOpenSurah: (Int, Int) -> Unit,
+    onBack: () -> Unit
+) {
+    if (surah == null) {
+        SurahIndex(app = app, onOpenSurah = onOpenSurah)
+    } else {
+        SurahReader(app = app, surah = surah, onBack = onBack)
+    }
+}
+
+@Composable
+private fun SurahIndex(app: AnisApp, onOpenSurah: (Int, Int) -> Unit) {
+    val c = AnisTheme.colors
+    val scope = rememberCoroutineScope()
+    val settings by app.settings.settings.collectAsState(initial = UserSettings())
+    var counts by remember { mutableStateOf<List<Int>>(emptyList()) }
+    var loading by remember { mutableStateOf(true) }
+    var failed by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
+    var results by remember { mutableStateOf<List<Ayah>>(emptyList()) }
+
+    LaunchedEffect(Unit) {
+        runCatching { app.quranRepo.ayahCounts() }
+            .onSuccess { counts = it }
+            .onFailure { failed = true }
+        loading = false
+    }
+
+    fun search() {
+        if (query.isBlank()) {
+            results = emptyList()
+            return
+        }
+        scope.launch { results = app.quranRepo.search(query.trim()) }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Brush.verticalGradient(listOf(c.background, c.backgroundBottom)))
+            .padding(horizontal = 16.dp)
+            .testTag("quran_root")
+    ) {
+        Spacer(Modifier.height(40.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.quran_title), style = MaterialTheme.typography.headlineMedium, color = c.gold)
+                Text(stringResource(R.string.quran_offline_note), fontSize = 11.sp, color = c.textSecondary)
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+
+        if (settings.lastSurah > 0) {
+            GlassCard(modifier = Modifier.testTag("quran_continue")) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(stringResource(R.string.quran_continue), fontSize = 12.sp, color = c.textSecondary)
+                        Text(
+                            text = stringResource(
+                                R.string.quran_continue_at,
+                                SurahNames.name(settings.lastSurah),
+                                settings.lastAyah
+                            ),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = c.textPrimary
+                        )
+                    }
+                    TextButton(onClick = { onOpenSurah(settings.lastSurah, settings.lastAyah) }) {
+                        Text(stringResource(R.string.quran_open), color = c.gold)
+                    }
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+        }
+
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            label = { Text(stringResource(R.string.quran_search_hint)) },
+            singleLine = true,
+            trailingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = c.gold) },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { search() }),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = c.gold,
+                unfocusedBorderColor = c.surfaceElevated,
+                focusedTextColor = c.textPrimary,
+                unfocusedTextColor = c.textPrimary,
+                focusedLabelColor = c.gold,
+                unfocusedLabelColor = c.textSecondary,
+                cursorColor = c.gold
+            ),
+            modifier = Modifier.fillMaxWidth().testTag("quran_search")
+        )
+        Spacer(Modifier.height(12.dp))
+
+        when {
+            loading -> Text(stringResource(R.string.quran_loading), color = c.textSecondary)
+            failed -> Column {
+                Text(stringResource(R.string.quran_error), color = MaterialTheme.colorScheme.error)
+                TextButton(onClick = {
+                    failed = false
+                    loading = true
+                    scope.launch {
+                        runCatching { app.quranRepo.ayahCounts() }
+                            .onSuccess { counts = it }
+                            .onFailure { failed = true }
+                        loading = false
+                    }
+                }) { Text(stringResource(R.string.listen_retry)) }
+            }
+            query.isNotBlank() -> {
+                if (results.isEmpty()) {
+                    Text(stringResource(R.string.quran_no_results), color = c.textSecondary)
+                } else {
+                    SectionTitle(stringResource(R.string.quran_results))
+                    LazyColumn(modifier = Modifier.testTag("quran_results")) {
+                        items(results, key = { it.number }) { ayah ->
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { onOpenSurah(ayah.surah, ayah.numberInSurah) }
+                                    .padding(vertical = 8.dp)
+                            ) {
+                                Text(
+                                    text = SurahNames.name(ayah.surah) + " · " + ayah.numberInSurah,
+                                    fontSize = 11.sp,
+                                    color = c.gold
+                                )
+                                Text(
+                                    text = ayah.text,
+                                    fontFamily = com.anis.app.ui.theme.AmiriQuran,
+                                    fontSize = 20.sp,
+                                    lineHeight = 38.sp,
+                                    color = c.textPrimary,
+                                    maxLines = 2
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            else -> LazyColumn(modifier = Modifier.testTag("quran_surah_list")) {
+                items(SurahNames.all(), key = { it.first }) { (number, name) ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 52.dp)
+                            .clickable { onOpenSurah(number, 1) }
+                            .testTag("quran_surah_$number"),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier.size(34.dp).clip(CircleShape).background(c.surfaceElevated),
+                            contentAlignment = Alignment.Center
+                        ) { Text(number.toString(), fontSize = 12.sp, color = c.gold) }
+                        Spacer(Modifier.size(12.dp))
+                        Text(
+                            text = name,
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = c.textPrimary
+                        )
+                        Text(
+                            text = counts.getOrNull(number - 1)?.let { "$it" } ?: "",
+                            fontSize = 12.sp,
+                            color = c.textSecondary
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SurahReader(app: AnisApp, surah: Int, onBack: () -> Unit) {
+    val c = AnisTheme.colors
+    val scope = rememberCoroutineScope()
+    val settings by app.settings.settings.collectAsState(initial = UserSettings())
+    var ayahs by remember(surah) { mutableStateOf<List<Ayah>>(emptyList()) }
+    var loading by remember(surah) { mutableStateOf(true) }
+    var failed by remember(surah) { mutableStateOf(false) }
+    val listState = rememberLazyListState()
+    val reciterName = stringResource(R.string.quran_reciter)
+
+    LaunchedEffect(surah) {
+        runCatching { app.quranRepo.surah(surah) }
+            .onSuccess { ayahs = it }
+            .onFailure { failed = true }
+        loading = false
+    }
+
+    fun play(from: Int) {
+        val tracks = ayahs.map { ayah ->
+            Track(
+                surahNumber = surah,
+                surahName = SurahNames.name(surah) + " · " + ayah.numberInSurah,
+                reciterName = reciterName,
+                url = QuranRepository.recitationUrl(ayah.number)
+            )
+        }
+        if (tracks.isNotEmpty()) PlayerHolder.play(tracks, from.coerceIn(0, tracks.size - 1))
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Brush.verticalGradient(listOf(c.background, c.backgroundBottom)))
+            .testTag("quran_reader")
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                contentDescription = stringResource(R.string.quran_back),
+                tint = c.gold,
+                modifier = Modifier.size(24.dp).clickable(onClick = onBack).testTag("quran_back")
+            )
+            Spacer(Modifier.size(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.quran_surah, SurahNames.name(surah)),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = c.gold
+                )
+                Text(
+                    text = stringResource(R.string.quran_ayah_count, ayahs.size),
+                    fontSize = 11.sp,
+                    color = c.textSecondary
+                )
+            }
+        }
+
+        when {
+            loading -> Text(stringResource(R.string.quran_loading), color = c.textSecondary, modifier = Modifier.padding(16.dp))
+            failed -> Column(modifier = Modifier.padding(16.dp)) {
+                Text(stringResource(R.string.quran_error), color = MaterialTheme.colorScheme.error)
+                TextButton(onClick = onBack) { Text(stringResource(R.string.quran_back)) }
+            }
+            else -> LazyColumn(
+                state = listState,
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                modifier = Modifier.fillMaxSize().testTag("quran_ayah_list")
+            ) {
+                if (surah != 1 && surah != 9) {
+                    item {
+                        Text(
+                            text = stringResource(R.string.quran_basmala),
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                            textAlign = TextAlign.Center,
+                            fontFamily = com.anis.app.ui.theme.AmiriQuran,
+                            fontSize = 22.sp,
+                            color = c.gold
+                        )
+                    }
+                }
+                items(ayahs, key = { it.number }) { ayah ->
+                    val bookmarked = settings.bookmarks.contains(ayah.number.toString())
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 10.dp)
+                            .testTag("quran_ayah_${ayah.number}")
+                    ) {
+                        Text(
+                            text = ayah.text,
+                            fontFamily = com.anis.app.ui.theme.AmiriQuran,
+                            fontSize = 23.sp,
+                            lineHeight = 54.sp,
+                            color = c.textPrimary
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier.size(26.dp).clip(CircleShape).background(c.surfaceElevated),
+                                contentAlignment = Alignment.Center
+                            ) { Text(ayah.numberInSurah.toString(), fontSize = 11.sp, color = c.gold) }
+                            Spacer(Modifier.weight(1f))
+                            Icon(
+                                imageVector = Icons.Rounded.PlayArrow,
+                                contentDescription = stringResource(R.string.quran_play_ayah),
+                                tint = c.gold,
+                                modifier = Modifier
+                                    .size(24.dp)
+                                    .clickable {
+                                        scope.launch { app.settings.setLastRead(surah, ayah.numberInSurah) }
+                                        play(ayahs.indexOf(ayah))
+                                    }
+                                    .testTag("quran_play_${ayah.number}")
+                            )
+                            Icon(
+                                imageVector = if (bookmarked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                                contentDescription = stringResource(R.string.quran_bookmark),
+                                tint = if (bookmarked) c.gold else c.textSecondary,
+                                modifier = Modifier
+                                    .size(22.dp)
+                                    .clickable { scope.launch { app.settings.toggleBookmark(ayah.number) } }
+                                    .testTag("quran_bookmark_${ayah.number}")
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

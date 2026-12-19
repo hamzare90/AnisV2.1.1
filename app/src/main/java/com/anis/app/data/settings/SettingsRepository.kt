@@ -28,7 +28,8 @@ data class UserSettings(
     val hijriOffset: Int = 0,
     val tasbihCount: Int = 0,
     val lastSurah: Int = 0,
-    val lastAyah: Int = 1
+    val lastAyah: Int = 1,
+    val bookmarks: Set<String> = emptySet()
 )
 
 class SettingsRepository(context: Context) {
@@ -47,6 +48,7 @@ class SettingsRepository(context: Context) {
         val TASBIH = intPreferencesKey("tasbih")
         val LAST_SURAH = intPreferencesKey("last_surah")
         val LAST_AYAH = intPreferencesKey("last_ayah")
+        val BOOKMARKS = stringSetPreferencesKey("bookmarks")
     }
 
     val settings: Flow<UserSettings> = ds.data.map { p ->
@@ -63,7 +65,8 @@ class SettingsRepository(context: Context) {
             hijriOffset = p[K.HIJRI] ?: 0,
             tasbihCount = p[K.TASBIH] ?: 0,
             lastSurah = p[K.LAST_SURAH] ?: 0,
-            lastAyah = p[K.LAST_AYAH] ?: 1
+            lastAyah = p[K.LAST_AYAH] ?: 1,
+            bookmarks = p[K.BOOKMARKS] ?: emptySet()
         )
     }
 
@@ -88,6 +91,18 @@ class SettingsRepository(context: Context) {
     suspend fun setDynamicColor(v: Boolean) = put(K.DYNAMIC, v)
     suspend fun setHijriOffset(v: Int) = put(K.HIJRI, v)
     suspend fun setTasbih(v: Int) = put(K.TASBIH, v)
+    /** Returns true when the ayah is now bookmarked. */
+    suspend fun toggleBookmark(ayahNumber: Int): Boolean {
+        var added = false
+        ds.edit { prefs ->
+            val current = prefs[K.BOOKMARKS] ?: emptySet()
+            val key = ayahNumber.toString()
+            added = !current.contains(key)
+            prefs[K.BOOKMARKS] = if (added) current + key else current - key
+        }
+        return added
+    }
+
     suspend fun setLastRead(surah: Int, ayah: Int) = ds.edit {
         it[K.LAST_SURAH] = surah
         it[K.LAST_AYAH] = ayah
