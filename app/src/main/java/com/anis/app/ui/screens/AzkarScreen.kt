@@ -151,7 +151,13 @@ fun AzkarScreen(app: AnisApp) {
                             )
                             if (dhikr.source.isNotBlank()) {
                                 Spacer(Modifier.height(4.dp))
-                                Text(dhikr.source, fontSize = 11.sp, color = c.gold)
+                                // The reference numbers live in the JSON as Latin digits; in Arabic
+                                // they read as part of the sentence, so they follow the same rule.
+                                Text(
+                                    if (arabic) dhikr.source.toArabicDigits() else dhikr.source,
+                                    fontSize = 11.sp,
+                                    color = c.gold
+                                )
                             }
                             Spacer(Modifier.height(8.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {

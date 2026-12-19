@@ -5,10 +5,13 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
@@ -124,8 +127,26 @@ private fun AnisRoot(
     // navigation inset: nothing can sit under the gesture bar or the three-button row.
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val barHeight = 72.dp + 32.dp
-    Box(modifier = Modifier.fillMaxSize()) {
-        Box(modifier = Modifier.fillMaxSize().padding(bottom = barHeight + navBottom)) {
+    val colours = AnisTheme.colors
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                androidx.compose.ui.graphics.Brush.verticalGradient(
+                    listOf(colours.background, colours.backgroundBottom)
+                )
+            )
+    ) {
+        // On a wide or landscape screen the column stops growing at 720dp and stays centred, so a
+        // card cannot stretch past the edge or leave a dead margin on one side. The extra 16dp keeps
+        // the last card of a scrolling screen clear of the bar when it is scrolled to the end.
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(bottom = barHeight + navBottom + 16.dp),
+            contentAlignment = androidx.compose.ui.Alignment.TopCenter
+        ) {
+        Box(modifier = Modifier.fillMaxHeight().widthIn(max = 720.dp)) {
             when (here) {
                 is Dest.Route -> when (here.name) {
                     "tasbih" -> com.anis.app.ui.screens.TasbihScreen(app = app, onBack = onBack)
@@ -168,6 +189,7 @@ private fun AnisRoot(
                     AnisTab.AZKAR -> AzkarScreen(app)
                 }
             }
+        }
         }
         AnisBottomBar(
             selected = (here as? Dest.Tab)?.tab ?: AnisTab.HOME,

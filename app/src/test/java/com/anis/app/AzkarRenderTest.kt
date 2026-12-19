@@ -57,7 +57,7 @@ class AzkarRenderTest {
         val text = rule.onNodeWithTag("azkar_count_2", useUnmergedTree = true).fetchSemanticsNode().config
             .getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)
             ?.joinToString { it.text }
-        org.junit.Assert.assertEquals("two taps should count two of three", "2 / 3", text)
+        org.junit.Assert.assertEquals("two taps should count two of three", "٢ / ٣", text)
         val persisted = kotlinx.coroutines.runBlocking { app.settings.adhkarCounts(today) }
         org.junit.Assert.assertEquals("card 2 should be saved as 2", 2, persisted[2])
         shot("azkar-ar.png")
