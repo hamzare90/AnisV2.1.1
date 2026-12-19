@@ -1,27 +1,28 @@
 # Adhan audio
 
-The adhan itself is a licensed recording, so it is not in this repository. Two files belong here:
+The recordings ship in `app/src/main/res/raw` and are referenced directly as `R.raw.adhan` and
+`R.raw.adhan_fajr`:
 
 | File | Plays for |
 | --- | --- |
 | `app/src/main/res/raw/adhan.mp3` | Dhuhr, Asr, Maghrib, Isha |
-| `app/src/main/res/raw/adhan_fajr.mp3` | Fajr (the longer dawn call, with the fajr wording) |
+| `app/src/main/res/raw/adhan_fajr.mp3` | Fajr |
 
-## What to supply
+## What is shipped
 
-- An MP3 (or OGG) you have the right to ship in the app, from a muezzin or a recording you have
-  licensed. Check the licence covers redistribution inside an application, not just personal use.
-- Mono or stereo, 44.1 kHz, around 64-96 kbps is plenty: the file is played through the alarm stream,
-  not on headphones.
-- Keep each file under about 3 MB. The whole APK is currently around 23 MB and these two files are
-  the only large assets the app needs before the Quran.
+Both files are the same recording today: "Beautiful adhan", Adam-synagda, Wikimedia Commons, CC0 1.0
+(see ATTRIBUTIONS.md). Mono 44.1 kHz, 64 kbps MP3, 2:34, 1.23 MB each, loudness-normalised to
+-16 LUFS with a true peak of -1.5 dB. A licensed Fajr adhan with "الصلاة خير من النوم" was not
+available under a licence that allows redistribution, so Fajr plays the standard call for now. The
+two resources are separate, so replacing `adhan_fajr.mp3` with a licensed dawn recording is the
+whole change.
 
-## What happens without them
+## If you replace them
 
-`AdhanService` looks the files up by name at runtime (`resources.getIdentifier(name, "raw", packageName)`),
-so nothing has to be rebuilt or re-referenced when they arrive: dropping the two files in and rebuilding
-is the whole change. Until then the alarm still fires, the notification still appears with its stop
-action, and the service stands down after a minute instead of playing silence.
+- Use a recording you have the right to ship in the app. Check that the licence covers redistribution
+  inside an application, not just personal listening.
+- Mono or stereo, 44.1 kHz, 64-96 kbps is plenty: it plays through the alarm stream, not headphones.
+- Keep each file under about 3 MB and update ATTRIBUTIONS.md with the source and licence.
 
 ## After adding them
 

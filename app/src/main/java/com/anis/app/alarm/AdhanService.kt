@@ -24,9 +24,8 @@ import com.anis.app.core.Prayer
  * Plays the adhan for the prayer that just came in, as a foreground service so Android does not kill
  * it, with a stop action in the notification.
  *
- * The recording itself is not in the repository: a licensed adhan.mp3 and adhan_fajr.mp3 belong in
- * res/raw (see docs/ADHAN_AUDIO.md). They are looked up by name at runtime, so dropping the two files
- * in is the whole change; until then the notification still fires, silently, for a minute.
+ * The recordings ship in res/raw: adhan.mp3 and adhan_fajr.mp3, both CC0 (see docs/ADHAN_AUDIO.md).
+ * Fajr currently uses the same recording as the other prayers until a licensed dawn call exists.
  */
 class AdhanService : Service() {
 
@@ -77,22 +76,14 @@ class AdhanService : Service() {
             .build()
     }
 
-    /** The raw resource for this prayer, or 0 when the recording has not been added yet. */
-    private fun adhanResId(prayer: Prayer): Int {
-        val name = if (prayer == Prayer.FAJR) "adhan_fajr" else "adhan"
-        return resources.getIdentifier(name, "raw", packageName)
-    }
+    /** Fajr has its own recording; both live in res/raw. See docs/ADHAN_AUDIO.md. */
+    private fun adhanResId(prayer: Prayer): Int =
+        if (prayer == Prayer.FAJR) R.raw.adhan_fajr else R.raw.adhan
 
     private fun play(prayer: Prayer) {
         player?.release()
         player = null
         val resId = adhanResId(prayer)
-        if (resId == 0) {
-            // No recording in res/raw yet: keep the notification up for a minute so the prayer is not
-            // missed, then stand down. This is the only path until the audio files are supplied.
-            handler.postDelayed({ stopSelf() }, NO_AUDIO_LINGER_MS)
-            return
-        }
         val audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
         val attrs = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_ALARM)
@@ -126,6 +117,5 @@ class AdhanService : Service() {
     companion object {
         const val NOTIF_ID = 4001
         const val ACTION_STOP = "com.anis.app.STOP_ADHAN"
-        private const val NO_AUDIO_LINGER_MS = 60_000L
     }
 }
