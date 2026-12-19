@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -42,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.anis.app.AnisApp
 import com.anis.app.R
+import com.anis.app.core.toArabicDigits
 import com.anis.app.data.settings.UserSettings
 import com.anis.app.ui.theme.AnisTheme
 import kotlinx.coroutines.launch
@@ -59,6 +61,13 @@ fun TasbihScreen(app: AnisApp, onBack: () -> Unit) {
     var cycle by remember { mutableStateOf(33) }
     var inCycle by remember { mutableStateOf(0) }
     val total = settings.tasbihCount
+    val arabic = LocalConfiguration.current.locales[0].language == "ar"
+
+    /**
+     * One rule for Arabic screens: a count, a total or a date is written in Arabic-Indic digits.
+     * Clock times stay Latin, because Cairo draws the Arabic zero as a dot inside a time.
+     */
+    fun digits(value: Int): String = if (arabic) value.toArabicDigits() else value.toString()
 
     fun tick() {
         inCycle = (inCycle + 1) % cycle
@@ -105,7 +114,7 @@ fun TasbihScreen(app: AnisApp, onBack: () -> Unit) {
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "$target",
+                        text = digits(target),
                         fontSize = 13.sp,
                         color = if (selected) c.gold else c.textSecondary
                     )
@@ -141,20 +150,20 @@ fun TasbihScreen(app: AnisApp, onBack: () -> Unit) {
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    text = "$inCycle",
+                    text = digits(inCycle),
                     fontSize = 96.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = c.gold,
                     modifier = Modifier.testTag("tasbih_cycle_count")
                 )
                 Text(
-                    text = stringResource(R.string.tasbih_of, String.format(java.util.Locale.ROOT, "%d", cycle)),
+                    text = stringResource(R.string.tasbih_of, digits(cycle)),
                     fontSize = 13.sp,
                     color = c.textSecondary
                 )
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    text = stringResource(R.string.tasbih_total, String.format(java.util.Locale.ROOT, "%d", total)),
+                    text = stringResource(R.string.tasbih_total, digits(total)),
                     fontSize = 13.sp,
                     color = c.textPrimary,
                     modifier = Modifier.testTag("tasbih_total")

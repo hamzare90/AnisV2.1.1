@@ -6,6 +6,8 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
@@ -67,5 +69,9 @@ class ToolsRenderTest {
 
         open("home_settings", "settings_root")
         shot("settings-ar.png")
+        // Scrolled to the Asr madhab, the prayers that ring, the theme switch and the credits.
+        rule.onNodeWithTag("settings_root").performTouchInput { swipeUp() }
+        rule.waitForIdle()
+        shot("settings-ar-scrolled.png")
     }
 }

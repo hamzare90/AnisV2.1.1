@@ -67,7 +67,9 @@ fun HijriScreen(app: AnisApp, onBack: () -> Unit) {
     }
     val monthLength = anchor.lengthOfMonth()
     val firstDay = anchor.with(ChronoField.DAY_OF_MONTH, 1)
-    val leading = (firstDay.get(ChronoField.DAY_OF_WEEK) - 1).coerceIn(0, 6)
+    // Sunday-first, matching the header row: java.time counts Monday as 1 and Sunday as 7, so a
+    // plain minus-one would shift every day one column to the left of its weekday.
+    val leading = Hijri.column(Hijri.weekdayOf(firstDay))
     val todayHijri = Hijri.of(today, settings.hijriOffset)
 
     Column(
@@ -107,9 +109,10 @@ fun HijriScreen(app: AnisApp, onBack: () -> Unit) {
                     modifier = Modifier.testTag("hijri_month")
                 )
                 Text(
-                    text = stringResource(R.string.hijri_today, today.toString()),
+                    text = if (arabic) Hijri.gregorianAr(today) else Hijri.gregorianEn(today),
                     fontSize = 11.sp,
-                    color = c.textSecondary
+                    color = c.textSecondary,
+                    modifier = Modifier.testTag("hijri_gregorian")
                 )
             }
             TextButton(onClick = { monthShift += 1 }, modifier = Modifier.testTag("hijri_next")) {
@@ -119,13 +122,15 @@ fun HijriScreen(app: AnisApp, onBack: () -> Unit) {
         Spacer(Modifier.height(8.dp))
 
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            val weekdays = if (arabic) {
-                listOf("ح", "ن", "ث", "ر", "خ", "ج", "س")
-            } else {
-                listOf("M", "T", "W", "T", "F", "S", "S")
-            }
-            weekdays.forEach {
-                Text(it, fontSize = 11.sp, color = c.textSecondary, modifier = Modifier.size(32.dp))
+            (if (arabic) Hijri.weekdayAr else Hijri.weekdayEn).forEachIndexed { i, label ->
+                Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
+                    Text(
+                        label,
+                        fontSize = 11.sp,
+                        color = c.textSecondary,
+                        modifier = Modifier.testTag("hijri_head_$i")
+                    )
+                }
             }
         }
         Spacer(Modifier.height(4.dp))
@@ -191,10 +196,18 @@ fun HijriScreen(app: AnisApp, onBack: () -> Unit) {
         }
         Spacer(Modifier.height(12.dp))
         Text(
-            text = Hijri.formatAr(today, settings.hijriOffset) + " · " + Hijri.formatEn(today, settings.hijriOffset),
+            text = if (arabic) Hijri.formatAr(today, settings.hijriOffset)
+            else Hijri.formatEn(today, settings.hijriOffset),
             fontSize = 12.sp,
             color = c.gold,
             modifier = Modifier.testTag("hijri_today_line")
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = if (arabic) Hijri.formatEn(today, settings.hijriOffset)
+            else Hijri.formatAr(today, settings.hijriOffset),
+            fontSize = 11.sp,
+            color = c.textSecondary
         )
     }
 }

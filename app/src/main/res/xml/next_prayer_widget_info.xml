@@ -6,4 +6,6 @@
     android:targetCellHeight="1"
     android:updatePeriodMillis="1800000"
     android:resizeMode="horizontal"
-    android:widgetCategory="home_screen" />
+    android:widgetCategory="home_screen"
+    android:initialLayout="@layout/glance_default_loading_layout"
+    android:previewImage="@mipmap/ic_launcher" />

@@ -59,6 +59,18 @@
             </intent-filter>
         </receiver>
 
+        <receiver
+            android:name=".widget.NextPrayerWidgetReceiver"
+            android:exported="false"
+            android:label="@string/widget_next_prayer">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/next_prayer_widget_info" />
+        </receiver>
+
         <service
             android:name=".audio.AnisPlaybackService"
             android:exported="true"

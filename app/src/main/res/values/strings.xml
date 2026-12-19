@@ -126,7 +126,7 @@
     <string name="settings_credit_fonts">خطوط Cairo وAmiri Quran برخصة SIL Open Font License 1.1</string>
     <string name="settings_credit_quran">نص المصحف العثماني من api.alquran.cloud</string>
     <string name="tasbih_title">السبحة</string>
-    <string name="tasbih_subtitle">اضغط في أي مكان في الدائرة للتسبيح</string>
+    <string name="tasbih_subtitle">اضغط في أي مكان في البطاقة للتسبيح</string>
     <string name="tasbih_of">من %1$s</string>
     <string name="tasbih_total">المجموع اليوم: %1$s</string>
     <string name="tasbih_hint">يُحفظ العدد تلقائيًا، والدورة تبدأ من جديد عند بلوغ الهدف.</string>
@@ -141,4 +141,5 @@
     <string name="hijri_today">اليوم: %1$s</string>
     <string name="hijri_offset">فرق اليوم</string>
     <string name="home_tools">أدوات</string>
+    <string name="widget_next_prayer">الصلاة القادمة</string>
 </resources>

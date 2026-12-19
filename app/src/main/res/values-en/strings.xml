@@ -126,7 +126,7 @@
     <string name="settings_credit_fonts">Cairo and Amiri Quran fonts under the SIL Open Font License 1.1</string>
     <string name="settings_credit_quran">Uthmani Quran text from api.alquran.cloud</string>
     <string name="tasbih_title">Tasbih</string>
-    <string name="tasbih_subtitle">Tap anywhere in the circle to count</string>
+    <string name="tasbih_subtitle">Tap anywhere on the card to count</string>
     <string name="tasbih_of">of %1$s</string>
     <string name="tasbih_total">Today\'s total: %1$s</string>
     <string name="tasbih_hint">The count is saved as you go, and the cycle starts again at the target.</string>
@@ -141,4 +141,5 @@
     <string name="hijri_today">Today: %1$s</string>
     <string name="hijri_offset">Day offset</string>
     <string name="home_tools">Tools</string>
+    <string name="widget_next_prayer">Next prayer</string>
 </resources>
