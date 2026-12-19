@@ -67,4 +67,18 @@
 
     <string name="cd_settings">Settings</string>
     <string name="cd_theme">Switch theme</string>
+
+    <string name="prayer_no_city">No location set yet</string>
+    <string name="prayer_offline_note">Works offline</string>
+    <string name="prayer_today">Today\'s times</string>
+    <string name="prayer_method">Calculation: %1$s</string>
+    <string name="prayer_set_location_title">Set your location</string>
+    <string name="prayer_set_location_body">Times are calculated on your phone from your coordinates, so no internet or account is needed.</string>
+    <string name="prayer_detect">Use my location</string>
+    <string name="prayer_locating">Finding you…</string>
+    <string name="prayer_location_failed">Could not get your location. Try searching for your city.</string>
+    <string name="prayer_search_hint">Search for a city</string>
+    <string name="prayer_searching">Searching…</string>
+    <string name="prayer_no_results">No results</string>
+    <string name="prayer_tomorrow">tomorrow</string>
 </resources>

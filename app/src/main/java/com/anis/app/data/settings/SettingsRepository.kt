@@ -75,6 +75,12 @@ class SettingsRepository(context: Context) {
         if (city != null) it[K.CITY] = city else it.remove(K.CITY)
     }
 
+    suspend fun clearLocation() = ds.edit {
+        it.remove(K.LAT)
+        it.remove(K.LON)
+        it.remove(K.CITY)
+    }
+
     suspend fun setMethod(v: String) = put(K.METHOD, v)
     suspend fun setHanafi(v: Boolean) = put(K.HANAFI, v)
     suspend fun setAdhanPrayers(v: Set<String>) = put(K.ADHAN, v)

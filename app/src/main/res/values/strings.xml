@@ -67,4 +67,18 @@
 
     <string name="cd_settings">الإعدادات</string>
     <string name="cd_theme">تبديل المظهر</string>
+
+    <string name="prayer_no_city">لم يُحدَّد الموقع بعد</string>
+    <string name="prayer_offline_note">بدون إنترنت</string>
+    <string name="prayer_today">مواقيت اليوم</string>
+    <string name="prayer_method">طريقة الحساب: %1$s</string>
+    <string name="prayer_set_location_title">حدّد موقعك</string>
+    <string name="prayer_set_location_body">نحسب المواقيت على جهازك من إحداثياتك، فلا تحتاج إنترنت ولا حساب.</string>
+    <string name="prayer_detect">استخدم موقعي</string>
+    <string name="prayer_locating">جارٍ تحديد الموقع…</string>
+    <string name="prayer_location_failed">تعذر تحديد موقعك. جرّب البحث عن مدينتك.</string>
+    <string name="prayer_search_hint">ابحث عن مدينة</string>
+    <string name="prayer_searching">جارٍ البحث…</string>
+    <string name="prayer_no_results">لا نتائج</string>
+    <string name="prayer_tomorrow">غدًا</string>
 </resources>

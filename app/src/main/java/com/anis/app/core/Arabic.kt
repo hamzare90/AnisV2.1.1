@@ -10,5 +10,7 @@ fun Int.toArabicDigits(): String = toString().toArabicDigits()
 
 fun Duration.toClock(): String {
     val s = seconds.coerceAtLeast(0)
-    return "%02d:%02d:%02d".format(s / 3600, (s % 3600) / 60, s % 60)
+    // Locale.ROOT keeps the digits Latin: an Arabic default locale would otherwise print them as
+    // Arabic-Indic, which reads differently from the clock times beside them.
+    return String.format(java.util.Locale.ROOT, "%02d:%02d:%02d", s / 3600, (s % 3600) / 60, s % 60)
 }

@@ -5,7 +5,9 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import com.anis.app.data.Mp3QuranApi
-import com.anis.app.data.PrayerApi
+import com.anis.app.data.prayer.LocationProvider
+import com.anis.app.data.prayer.LocationUseCase
+import com.anis.app.data.prayer.PrayerRepository
 
 const val ADHAN_CHANNEL = "adhan_channel"
 
@@ -24,7 +26,11 @@ class AnisApp : Application() {
     }
 
     val recitersApi by lazy { Mp3QuranApi() }
-    val prayerApi by lazy { PrayerApi() }
+
+    /** Prayer times are computed offline from the saved coordinates. */
+    val prayerRepo by lazy { PrayerRepository() }
+    val locationProvider by lazy { LocationProvider(this) }
+    val locationUseCase by lazy { LocationUseCase(locationProvider, settings) }
 
     val prefs by lazy { getSharedPreferences("anis", Context.MODE_PRIVATE) }
 
