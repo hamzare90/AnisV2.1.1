@@ -38,6 +38,9 @@ class AnisApp : Application() {
 
     val recitersApi by lazy { Mp3QuranApi() }
 
+    /** The adhkar collection, bundled as one JSON asset. */
+    val adhkarRepo by lazy { com.anis.app.data.adhkar.AdhkarRepository(assets) }
+
     /** The Uthmani text, bundled in assets and parsed once. */
     val quranRepo by lazy { com.anis.app.data.quran.QuranRepository(assets) }
 

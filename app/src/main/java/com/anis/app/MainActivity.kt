@@ -120,7 +120,7 @@ private fun AnisRoot(
                 AnisTab.LISTEN -> ListeningScreen(app = app, playback = playback)
                 AnisTab.LIBRARY -> LibraryScreen(app = app, playback = playback, onOpenListening = { onTab(AnisTab.LISTEN) })
                 AnisTab.PRAYER -> PrayerScreen(app = app)
-                AnisTab.AZKAR -> AzkarScreen()
+                AnisTab.AZKAR -> AzkarScreen(app)
             }
         }
         AnisBottomBar(

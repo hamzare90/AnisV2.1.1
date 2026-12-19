@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore("anis_settings")
@@ -49,6 +50,8 @@ class SettingsRepository(context: Context) {
         val LAST_SURAH = intPreferencesKey("last_surah")
         val LAST_AYAH = intPreferencesKey("last_ayah")
         val BOOKMARKS = stringSetPreferencesKey("bookmarks")
+        val ADHKAR_DAY = intPreferencesKey("adhkar_day")
+        val ADHKAR_COUNTS = stringSetPreferencesKey("adhkar_counts")
     }
 
     val settings: Flow<UserSettings> = ds.data.map { p ->
@@ -91,6 +94,26 @@ class SettingsRepository(context: Context) {
     suspend fun setDynamicColor(v: Boolean) = put(K.DYNAMIC, v)
     suspend fun setHijriOffset(v: Int) = put(K.HIJRI, v)
     suspend fun setTasbih(v: Int) = put(K.TASBIH, v)
+    /** Today's dhikr counts, keyed by dhikr id. Counts from an earlier day are dropped. */
+    suspend fun adhkarCounts(day: Long): Map<Int, Int> {
+        val prefs = ds.data.first()
+        if ((prefs[K.ADHKAR_DAY] ?: -1).toLong() != day) return emptyMap()
+        return (prefs[K.ADHKAR_COUNTS] ?: emptySet()).mapNotNull { entry ->
+            val parts = entry.split('=')
+            val id = parts.getOrNull(0)?.toIntOrNull() ?: return@mapNotNull null
+            val count = parts.getOrNull(1)?.toIntOrNull() ?: return@mapNotNull null
+            id to count
+        }.toMap()
+    }
+
+    suspend fun setAdhkarCount(day: Long, id: Int, count: Int) = ds.edit { prefs ->
+        val sameDay = (prefs[K.ADHKAR_DAY] ?: -1).toLong() == day
+        val current = if (sameDay) prefs[K.ADHKAR_COUNTS] ?: emptySet() else emptySet()
+        val cleaned = current.filterNot { it.substringBefore('=') == id.toString() }.toSet()
+        prefs[K.ADHKAR_DAY] = day.toInt()
+        prefs[K.ADHKAR_COUNTS] = cleaned + "$id=$count"
+    }
+
     /** Returns true when the ayah is now bookmarked. */
     suspend fun toggleBookmark(ayahNumber: Int): Boolean {
         var added = false

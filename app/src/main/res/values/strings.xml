@@ -106,4 +106,8 @@
     <string name="listen_offline">لا يوجد اتصال بالشبكة، وقائمة القرّاء تُجلب من الإنترنت.</string>
     <string name="listen_offline_hint">المصحف كاملًا يُقرأ بدون إنترنت من المصحف في الرئيسية.</string>
     <string name="prayer_audio_credit">الأذان: Beautiful adhan — Adam-synagda، ويكيميديا كومنز، CC0 1.0</string>
+    <string name="azkar_offline_note">مجموعة كاملة داخل التطبيق، تعمل بدون إنترنت</string>
+    <string name="azkar_loading">جارٍ تحضير الأذكار…</string>
+    <string name="azkar_done">تم</string>
+    <string name="azkar_reset">إعادة العد</string>
 </resources>
