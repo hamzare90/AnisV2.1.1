@@ -61,7 +61,7 @@ fun TasbihScreen(app: AnisApp, onBack: () -> Unit) {
     var cycle by remember { mutableStateOf(33) }
     var inCycle by remember { mutableStateOf(0) }
     val total = settings.tasbihCount
-    val arabic = LocalConfiguration.current.locales[0].language == "ar"
+    val arabic = com.anis.app.core.rememberIsArabic()
 
     /**
      * One rule for Arabic screens: a count, a total or a date is written in Arabic-Indic digits.

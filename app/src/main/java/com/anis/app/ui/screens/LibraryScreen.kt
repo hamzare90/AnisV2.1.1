@@ -34,7 +34,12 @@ import com.anis.app.ui.components.SectionTitle
 import com.anis.app.ui.theme.AnisTheme
 
 @Composable
-fun LibraryScreen(app: AnisApp, playback: PlaybackState, onOpenListening: () -> Unit) {
+fun LibraryScreen(
+    app: AnisApp,
+    playback: PlaybackState,
+    onOpenListening: () -> Unit,
+    onOpenSurah: (Int) -> Unit
+) {
     val c = AnisTheme.colors
     var favourites by remember { mutableStateOf(app.favourites().sorted()) }
     Column(
@@ -59,7 +64,7 @@ fun LibraryScreen(app: AnisApp, playback: PlaybackState, onOpenListening: () -> 
             }
         } else {
             favourites.forEach { number ->
-                GlassCard(modifier = Modifier.padding(vertical = 4.dp).clickable { onOpenListening() }) {
+                GlassCard(modifier = Modifier.padding(vertical = 4.dp).clickable { onOpenSurah(number) }) {
                     Text(SurahNames.name(number), color = c.textPrimary, style = MaterialTheme.typography.titleMedium)
                     Text(
                         text = stringResource(R.string.library_favourites) + " · " + number,

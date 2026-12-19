@@ -63,8 +63,14 @@ fun HomeScreen(
     onOpenSettings: () -> Unit
 ) {
     val c = AnisTheme.colors
-    val locale = Locale.getDefault()
-    val today = LocalDate.now().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale))
+    val arabic = com.anis.app.core.rememberIsArabic()
+    // Our own month names in both languages: the device locale would otherwise print "19 décembre 2026"
+    // inside an Arabic screen on a French phone.
+    val today = if (arabic) {
+        com.anis.app.core.Hijri.gregorianAr(LocalDate.now())
+    } else {
+        com.anis.app.core.Hijri.gregorianEn(LocalDate.now())
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -90,7 +96,7 @@ fun HomeScreen(
         }
         Text(stringResource(R.string.app_tagline), style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
         Spacer(Modifier.height(4.dp))
-        val hijri = if (Locale.getDefault().language == "ar") {
+        val hijri = if (arabic) {
             com.anis.app.core.Hijri.formatAr(LocalDate.now())
         } else {
             com.anis.app.core.Hijri.formatEn(LocalDate.now())

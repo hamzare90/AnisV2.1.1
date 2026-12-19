@@ -93,7 +93,7 @@ fun PrayerScreen(app: AnisApp) {
         }
     }
 
-    val arabic = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language == "ar"
+    val arabic = com.anis.app.core.rememberIsArabic()
     val hasLocation = settings.latitude != null && settings.longitude != null
     val times = remember(
         settings.latitude, settings.longitude, settings.method, settings.hanafi, now.toLocalDate()
@@ -324,7 +324,7 @@ private fun PrayerRow(entry: PrayerTimeEntry, now: ZonedDateTime, next: PrayerTi
 
 @Composable
 private fun localizedName(prayer: com.anis.app.core.Prayer): String {
-    val ar = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language == "ar"
+    val ar = com.anis.app.core.rememberIsArabic()
     return if (ar) prayer.ar else prayer.en
 }
 

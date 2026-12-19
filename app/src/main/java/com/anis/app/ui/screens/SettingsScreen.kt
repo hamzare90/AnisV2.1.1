@@ -55,7 +55,7 @@ fun SettingsScreen(
 ) {
     val c = AnisTheme.colors
     val scope = rememberCoroutineScope()
-    val arabic = LocalConfiguration.current.locales[0].language == "ar"
+    val arabic = com.anis.app.core.rememberIsArabic()
     val settings by app.settings.settings.collectAsState(initial = UserSettings())
 
     Column(

@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -49,11 +50,16 @@ enum class AnisTab(val tag: String) {
 fun AnisBottomBar(selected: AnisTab, onSelect: (AnisTab) -> Unit, modifier: Modifier = Modifier) {
     val c = AnisTheme.colors
     val shape = RoundedCornerShape(28.dp)
+    // A short screen gets a shorter bar and smaller type, so five labels always fit above the
+    // system navigation area instead of being clipped by it.
+    val compact = LocalConfiguration.current.screenHeightDp < 640 ||
+        LocalConfiguration.current.screenWidthDp < 360
+    val barHeight = if (compact) 60.dp else 72.dp
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 16.dp)
-            .height(72.dp)
+            .padding(horizontal = 12.dp, vertical = if (compact) 10.dp else 16.dp)
+            .height(barHeight)
             .clip(shape)
             .background(c.navFill)
             .border(1.dp, c.glassBorder, shape)
@@ -61,11 +67,11 @@ fun AnisBottomBar(selected: AnisTab, onSelect: (AnisTab) -> Unit, modifier: Modi
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceEvenly
     ) {
-        NavSlot(AnisTab.LISTEN, Icons.Rounded.Headphones, R.string.nav_listen, selected, onSelect)
-        NavSlot(AnisTab.LIBRARY, Icons.Rounded.AutoStories, R.string.nav_library, selected, onSelect)
-        NavSlot(AnisTab.HOME, Icons.Rounded.Home, R.string.nav_home, selected, onSelect, raised = true)
-        NavSlot(AnisTab.PRAYER, Icons.Rounded.Mosque, R.string.nav_prayer, selected, onSelect)
-        NavSlot(AnisTab.AZKAR, Icons.Rounded.Spa, R.string.nav_azkar, selected, onSelect)
+        NavSlot(AnisTab.LISTEN, Icons.Rounded.Headphones, R.string.nav_listen, selected, onSelect, compact = compact)
+        NavSlot(AnisTab.LIBRARY, Icons.Rounded.AutoStories, R.string.nav_library, selected, onSelect, compact = compact)
+        NavSlot(AnisTab.HOME, Icons.Rounded.Home, R.string.nav_home, selected, onSelect, raised = true, compact = compact)
+        NavSlot(AnisTab.PRAYER, Icons.Rounded.Mosque, R.string.nav_prayer, selected, onSelect, compact = compact)
+        NavSlot(AnisTab.AZKAR, Icons.Rounded.Spa, R.string.nav_azkar, selected, onSelect, compact = compact)
     }
 }
 
@@ -76,15 +82,16 @@ private fun NavSlot(
     labelRes: Int,
     selected: AnisTab,
     onSelect: (AnisTab) -> Unit,
-    raised: Boolean = false
+    raised: Boolean = false,
+    compact: Boolean = false
 ) {
     val c = AnisTheme.colors
     val isSelected = selected == tab
     val tint = if (isSelected) c.gold else MaterialTheme.colorScheme.onSurfaceVariant
     Column(
         modifier = Modifier
-            .heightIn(min = 48.dp)
-            .offset(y = if (raised) (-14).dp else 0.dp)
+            .heightIn(min = if (compact) 40.dp else 48.dp)
+            .offset(y = if (raised) (if (compact) (-8).dp else (-14).dp) else 0.dp)
             .clip(RoundedCornerShape(18.dp))
             .background(if (isSelected) c.navActivePill else c.navFill.copy(alpha = 0f))
             .clickable { onSelect(tab) }
@@ -95,18 +102,18 @@ private fun NavSlot(
     ) {
         Box(
             modifier = Modifier
-                .size(if (raised) 44.dp else 30.dp)
+                .size(if (raised) (if (compact) 36.dp else 44.dp) else (if (compact) 26.dp else 30.dp))
                 .clip(CircleShape)
                 .background(if (raised) c.purpleDeep else c.navFill.copy(alpha = 0f)),
             contentAlignment = Alignment.Center
         ) {
             Icon(icon, contentDescription = null, tint = if (raised) c.gold else tint,
-                modifier = Modifier.size(if (raised) 26.dp else 22.dp))
+                modifier = Modifier.size(if (raised) (if (compact) 22.dp else 26.dp) else (if (compact) 19.dp else 22.dp)))
         }
         if (!raised) {
             Text(
                 text = stringResource(labelRes),
-                fontSize = 11.sp,
+                fontSize = if (compact) 9.sp else 11.sp,
                 fontWeight = FontWeight.Medium,
                 color = if (isSelected) c.gold else MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1

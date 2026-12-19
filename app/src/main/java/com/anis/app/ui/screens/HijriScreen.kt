@@ -57,7 +57,7 @@ import java.time.temporal.ChronoField
 fun HijriScreen(app: AnisApp, onBack: () -> Unit) {
     val c = AnisTheme.colors
     val scope = rememberCoroutineScope()
-    val arabic = LocalConfiguration.current.locales[0].language == "ar"
+    val arabic = com.anis.app.core.rememberIsArabic()
     val settings by app.settings.settings.collectAsState(initial = UserSettings())
     val today = remember { LocalDate.now() }
     var monthShift by remember { mutableStateOf(0L) }

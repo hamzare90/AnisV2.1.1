@@ -15,8 +15,8 @@ android {
         minSdk = 24
         targetSdk = 36
         // Starts well above the old v19 build (versionCode 9) so no future build can be a downgrade.
-        versionCode = 100
-        versionName = "2.1.1"
+        versionCode = 101
+        versionName = "2.1.2"
     }
 
     buildTypes {

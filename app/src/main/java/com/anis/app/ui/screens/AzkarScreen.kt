@@ -60,7 +60,7 @@ import java.time.LocalDate
 fun AzkarScreen(app: AnisApp) {
     val c = AnisTheme.colors
     val scope = rememberCoroutineScope()
-    val arabic = LocalConfiguration.current.locales[0].language == "ar"
+    val arabic = com.anis.app.core.rememberIsArabic()
     val today = remember { LocalDate.now().toEpochDay() }
 
     var category by remember { mutableStateOf(AdhkarCategories.all.first().first) }

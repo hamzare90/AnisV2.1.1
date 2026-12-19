@@ -139,8 +139,7 @@ data class NextPrayerContent(
         /** Reads the saved location and the day's times, then picks the next prayer. */
         fun load(context: Context, app: AnisApp): NextPrayerContent {
             val s = kotlinx.coroutines.runBlocking { app.settings.settings.first() }
-            val arabic = java.util.Locale.getDefault().language == "ar" ||
-                context.resources.configuration.locales[0].language == "ar"
+            val arabic = com.anis.app.core.Language.isArabic(context)
             val now = ZonedDateTime.now()
             val entry = app.prayerRepo.next(s, now)
             val label = context.getString(R.string.prayer_next) +

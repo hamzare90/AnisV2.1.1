@@ -4,19 +4,25 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.anis.app.audio.PlayerHolder
 import com.anis.app.ui.components.AnisBottomBar
@@ -54,11 +60,10 @@ class MainActivity : ComponentActivity() {
                 }
             }
             var dark by remember { mutableStateOf(app.darkTheme) }
-            var tab by remember { mutableStateOf(AnisTab.HOME) }
-            // Non-null while the reader is open; it sits over the tabs so the bottom bar keeps its place.
-            var readerSurah by remember { mutableStateOf<Int?>(null) }
-            // "tasbih" | "qibla" | "hijri" | "settings" while one of those is open over the tabs.
-            var route by remember { mutableStateOf<String?>(null) }
+            // One stack is the only source of truth for what is on screen. The bottom bar, the back
+            // gesture and the screens all read and write this, so they cannot disagree.
+            val stack = remember { mutableStateListOf<Dest>(Dest.Tab(AnisTab.HOME)) }
+            val here = stack.last()
             AnisTheme(dark = dark) {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     AnisRoot(
@@ -68,13 +73,17 @@ class MainActivity : ComponentActivity() {
                             dark = !dark
                             app.darkTheme = dark
                         },
-                        tab = tab,
-                        onTab = { tab = it },
-                        readerSurah = readerSurah,
-                        onOpenSurah = { s, _ -> readerSurah = s },
-                        onCloseReader = { readerSurah = null },
-                        route = route,
-                        onRoute = { route = it }
+                        here = here,
+                        onTab = { tab ->
+                            // A tab is a root: Home replaces the stack, any other tab sits on Home so
+                            // back from it returns home rather than leaving the app.
+                            stack.clear()
+                            if (tab != AnisTab.HOME) stack.add(Dest.Tab(AnisTab.HOME))
+                            stack.add(Dest.Tab(tab))
+                        },
+                        onPush = { stack.add(it) },
+                        onBack = { if (stack.size > 1) stack.removeAt(stack.lastIndex) },
+                        canGoBack = stack.size > 1
                     )
                 }
             }
@@ -82,18 +91,23 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+/** What is on screen. The stack of these is the app's whole navigation state. */
+sealed interface Dest {
+    data class Tab(val tab: AnisTab) : Dest
+    data class Reader(val surah: Int) : Dest
+    data class Route(val name: String) : Dest
+}
+
 @Composable
 private fun AnisRoot(
     app: AnisApp,
     dark: Boolean,
     onToggleTheme: () -> Unit,
-    tab: AnisTab,
+    here: Dest,
     onTab: (AnisTab) -> Unit,
-    readerSurah: Int?,
-    onOpenSurah: (Int, Int) -> Unit,
-    onCloseReader: () -> Unit,
-    route: String?,
-    onRoute: (String?) -> Unit
+    onPush: (Dest) -> Unit,
+    onBack: () -> Unit,
+    canGoBack: Boolean
 ) {
     val playback by PlayerHolder.state.collectAsState()
     // The controller is polled while the app is on screen; the service keeps playing regardless.
@@ -103,51 +117,64 @@ private fun AnisRoot(
             delay(500)
         }
     }
+    // Predictive back: the system asks before it finishes the activity, and every push answers it.
+    BackHandler(enabled = canGoBack) { onBack() }
+
+    // The bar floats over the content, so the content is padded by the bar's height plus the system
+    // navigation inset: nothing can sit under the gesture bar or the three-button row.
+    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val barHeight = 72.dp + 32.dp
     Box(modifier = Modifier.fillMaxSize()) {
-        Box(modifier = Modifier.fillMaxSize().padding(bottom = 96.dp)) {
-            if (route != null) {
-                when (route) {
-                    "tasbih" -> com.anis.app.ui.screens.TasbihScreen(app = app, onBack = { onRoute(null) })
-                    "qibla" -> com.anis.app.ui.screens.QiblaScreen(app = app, onBack = { onRoute(null) })
-                    "hijri" -> com.anis.app.ui.screens.HijriScreen(app = app, onBack = { onRoute(null) })
+        Box(modifier = Modifier.fillMaxSize().padding(bottom = barHeight + navBottom)) {
+            when (here) {
+                is Dest.Route -> when (here.name) {
+                    "tasbih" -> com.anis.app.ui.screens.TasbihScreen(app = app, onBack = onBack)
+                    "qibla" -> com.anis.app.ui.screens.QiblaScreen(app = app, onBack = onBack)
+                    "hijri" -> com.anis.app.ui.screens.HijriScreen(app = app, onBack = onBack)
                     "settings" -> com.anis.app.ui.screens.SettingsScreen(
                         app = app,
                         dark = dark,
                         onToggleTheme = onToggleTheme,
-                        onBack = { onRoute(null) }
+                        onBack = onBack
                     )
                 }
-            } else if (readerSurah != null) {
-                com.anis.app.ui.screens.QuranScreen(
+                is Dest.Reader -> com.anis.app.ui.screens.QuranScreen(
                     app = app,
-                    surah = readerSurah?.takeIf { it > 0 },
-                    onOpenSurah = onOpenSurah,
-                    onBack = onCloseReader
+                    surah = here.surah.takeIf { it > 0 },
+                    onOpenSurah = { s, _ -> onPush(Dest.Reader(s)) },
+                    onBack = onBack
                 )
-            } else when (tab) {
-                AnisTab.HOME -> HomeScreen(
+                is Dest.Tab -> when (here.tab) {
+                    AnisTab.HOME -> HomeScreen(
                     app = app,
                     playback = playback,
                     dark = dark,
                     onToggleTheme = onToggleTheme,
-                    onOpenListening = { onTab(AnisTab.LISTEN) },
-                    onOpenPrayer = { onTab(AnisTab.PRAYER) },
-                    onOpenAzkar = { onTab(AnisTab.AZKAR) },
-                    onOpenQuran = { onOpenSurah(0, 1) },
-                    onOpenTools = { onRoute(it) },
-                    onOpenSettings = { onRoute("settings") }
-                )
-                AnisTab.LISTEN -> ListeningScreen(app = app, playback = playback)
-                AnisTab.LIBRARY -> LibraryScreen(app = app, playback = playback, onOpenListening = { onTab(AnisTab.LISTEN) })
-                AnisTab.PRAYER -> PrayerScreen(app = app)
-                AnisTab.AZKAR -> AzkarScreen(app)
+                        onOpenListening = { onTab(AnisTab.LISTEN) },
+                        onOpenPrayer = { onTab(AnisTab.PRAYER) },
+                        onOpenAzkar = { onTab(AnisTab.AZKAR) },
+                        onOpenQuran = { onPush(Dest.Reader(0)) },
+                        onOpenTools = { onPush(Dest.Route(it)) },
+                        onOpenSettings = { onPush(Dest.Route("settings")) }
+                    )
+                    AnisTab.LISTEN -> ListeningScreen(app = app, playback = playback)
+                    AnisTab.LIBRARY -> LibraryScreen(
+                        app = app,
+                        playback = playback,
+                        onOpenListening = { onTab(AnisTab.LISTEN) },
+                        onOpenSurah = { s -> onPush(Dest.Reader(s)) }
+                    )
+                    AnisTab.PRAYER -> PrayerScreen(app = app)
+                    AnisTab.AZKAR -> AzkarScreen(app)
+                }
             }
         }
         AnisBottomBar(
-            selected = tab,
+            selected = (here as? Dest.Tab)?.tab ?: AnisTab.HOME,
             onSelect = onTab,
             modifier = Modifier
                 .align(androidx.compose.ui.Alignment.BottomCenter)
+                .padding(bottom = navBottom)
         )
     }
 }
