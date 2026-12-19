@@ -26,7 +26,7 @@ class AnisRenderTest {
     val rule = createAndroidComposeRule<MainActivity>()
 
     private fun shot(name: String) {
-        val dir = System.getProperty("anis.screenshot.dir")?.let(::File) ?: return
+        val dir = System.getProperty("anis.screenshot.dir")?.takeIf { it.isNotBlank() }?.let(::File) ?: return
         rule.waitForIdle()
         val bmp = rule.runOnIdle {
             val view = rule.activity.window.decorView
