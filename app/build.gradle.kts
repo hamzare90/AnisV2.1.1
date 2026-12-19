@@ -27,7 +27,16 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures { compose = true }
-    testOptions { unitTests { isIncludeAndroidResources = true } }
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            // Renders are written where -Danis.screenshot.dir points; without it the tests only assert.
+            all {
+                it.systemProperty("anis.screenshot.dir", System.getProperty("anis.screenshot.dir") ?: "")
+                it.maxHeapSize = "2g"
+            }
+        }
+    }
 }
 
 dependencies {

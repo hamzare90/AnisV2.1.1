@@ -78,7 +78,10 @@ fun HomeScreen(
         } else {
             com.anis.app.core.Hijri.formatEn(LocalDate.now())
         }
-        Text("$hijri · $today", fontSize = 12.sp, color = c.textSecondary)
+        // Two lines on purpose: at 12sp the Arabic-Indic zero is a single dot, so a mixed
+        // "hijri · gregorian" line reads as one date and the day can be misread.
+        Text(hijri, fontSize = 15.sp, color = c.gold)
+        Text(today, fontSize = 12.sp, color = c.textSecondary)
         Spacer(Modifier.height(20.dp))
 
         // Continue listening
