@@ -204,13 +204,7 @@ fun PrayerScreen(app: AnisApp) {
                 fontSize = 11.sp,
                 color = c.textSecondary
             )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = stringResource(R.string.prayer_audio_credit),
-                fontSize = 10.sp,
-                color = c.textSecondary,
-                modifier = Modifier.testTag("prayer_audio_credit")
-            )
+
         }
 
         if (!hasLocation) {

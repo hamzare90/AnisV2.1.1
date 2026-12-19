@@ -21,6 +21,7 @@ import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Mosque
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Spa
@@ -57,7 +58,9 @@ fun HomeScreen(
     onOpenListening: () -> Unit,
     onOpenPrayer: () -> Unit,
     onOpenAzkar: () -> Unit,
-    onOpenQuran: () -> Unit
+    onOpenQuran: () -> Unit,
+    onOpenTools: (String) -> Unit,
+    onOpenSettings: () -> Unit
 ) {
     val c = AnisTheme.colors
     val locale = Locale.getDefault()
@@ -71,7 +74,20 @@ fun HomeScreen(
             .testTag("home_root")
     ) {
         Spacer(Modifier.height(40.dp))
-        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.displaySmall, color = c.gold)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(R.string.app_name),
+                style = MaterialTheme.typography.displaySmall,
+                color = c.gold,
+                modifier = Modifier.weight(1f)
+            )
+            Icon(
+                Icons.Rounded.Settings,
+                contentDescription = stringResource(R.string.settings_title),
+                tint = c.textSecondary,
+                modifier = Modifier.size(24.dp).clickable(onClick = onOpenSettings).testTag("home_settings")
+            )
+        }
         Text(stringResource(R.string.app_tagline), style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
         Spacer(Modifier.height(4.dp))
         val hijri = if (Locale.getDefault().language == "ar") {
@@ -84,6 +100,29 @@ fun HomeScreen(
         Text(hijri, fontSize = 15.sp, color = c.gold)
         Text(today, fontSize = 12.sp, color = c.textSecondary)
         Spacer(Modifier.height(20.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            listOf(
+                "tasbih" to R.string.tasbih_title,
+                "qibla" to R.string.qibla_title,
+                "hijri" to R.string.hijri_title
+            ).forEach { (route, label) ->
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(c.surfaceElevated)
+                        .clickable { onOpenTools(route) }
+                        .padding(horizontal = 14.dp, vertical = 8.dp)
+                        .testTag("home_tool_$route"),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(stringResource(label), fontSize = 12.sp, color = c.gold)
+                }
+            }
+        }
 
         // Continue listening
         GlassCard(modifier = Modifier.testTag("home_continue_card")) {
@@ -139,7 +178,8 @@ fun HomeScreen(
                     val onClick: () -> Unit = when (title) {
                         R.string.home_tile_quran -> onOpenQuran
                         R.string.home_tile_azkar -> onOpenAzkar
-                        R.string.home_tile_adhan, R.string.home_tile_qibla -> onOpenPrayer
+                        R.string.home_tile_qibla -> { { onOpenTools("qibla") } }
+                        R.string.home_tile_adhan -> onOpenPrayer
                         R.string.home_tile_night -> onToggleTheme
                         else -> onOpenListening
                     }
