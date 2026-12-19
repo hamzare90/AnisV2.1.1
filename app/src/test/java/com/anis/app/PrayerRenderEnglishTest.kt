@@ -24,6 +24,15 @@ class PrayerRenderEnglishTest {
     @get:Rule
     val rule = createAndroidComposeRule<MainActivity>()
 
+    companion object {
+        /** The render must not depend on whatever zone the build machine happens to be in. */
+        @JvmStatic
+        @org.junit.BeforeClass
+        fun pinCasablanca() {
+            java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Africa/Casablanca"))
+        }
+    }
+
     private fun shot(name: String) {
         val dir = System.getProperty("anis.screenshot.dir")?.let(::File) ?: return
         rule.waitForIdle()

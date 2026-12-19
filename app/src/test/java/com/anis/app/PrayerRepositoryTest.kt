@@ -47,6 +47,54 @@ class PrayerRepositoryTest {
         assertTrue("maghrib ${byPrayer[Prayer.MAGHRIB]}", byPrayer.getValue(Prayer.MAGHRIB).hour in 17..19)
     }
 
+    /**
+     * Published references for Casablanca on 2026-12-19 (Muslim World League, 18/17 degrees):
+     * aladhan.com method 3 gives Fajr 06:00, Sunrise 07:30, Dhuhr 12:27, Asr 15:07, Maghrib 17:25,
+     * Isha 18:49, and timeanddate.com gives sunrise 07:29 and sunset 17:25 for that date. Casablanca
+     * is GMT+0 then, so the local clock and UTC agree. Any zone regression moves these by an hour and
+     * this test fails.
+     */
+    @Test
+    fun casablancaMatchesPublishedTimes() {
+        val reference = mapOf(
+            Prayer.FAJR to "06:00",
+            Prayer.SUNRISE to "07:30",
+            Prayer.DHUHR to "12:27",
+            Prayer.ASR to "15:07",
+            Prayer.MAGHRIB to "17:25",
+            Prayer.ISHA to "18:49"
+        )
+        val times = repo.timesFor(LocalDate.of(2026, 12, 19), 33.5731, -7.5898, "MUSLIM_WORLD_LEAGUE", false, casablanca)
+        times.forEach { entry ->
+            val expected = reference.getValue(entry.prayer)
+            val got = entry.time.toLocalTime()
+            val want = java.time.LocalTime.parse(expected)
+            val delta = java.time.Duration.between(want, got).toMinutes()
+            assertTrue(
+                "${entry.prayer}: got $got, published $expected, delta ${delta}min",
+                kotlin.math.abs(delta) <= 2
+            )
+        }
+    }
+
+    /** The same instant in another zone must move with the zone: the calculation is not pinned to one. */
+    @Test
+    fun timesFollowTheZoneTheyAreAskedFor() {
+        val date = LocalDate.of(2026, 12, 19)
+        val here = repo.timesFor(date, 33.5731, -7.5898, "MUSLIM_WORLD_LEAGUE", false, casablanca)
+        val kolkata = repo.timesFor(date, 33.5731, -7.5898, "MUSLIM_WORLD_LEAGUE", false, ZoneId.of("Asia/Kolkata"))
+        assertEquals(6, here.size)
+        here.zip(kolkata).forEach { (a, b) ->
+            val minutes = java.time.Duration.between(a.time.toInstant(), b.time.toInstant()).toMinutes()
+            assertEquals("${a.prayer} should be the same instant, shown in another zone", 0L, minutes)
+            // Wall clock, not the instant: ZonedDateTime arithmetic compares instants.
+            assertEquals(
+                330L,
+                java.time.Duration.between(a.time.toLocalDateTime(), b.time.toLocalDateTime()).toMinutes()
+            )
+        }
+    }
+
     @Test
     fun nextPrayerRollsOverToTomorrowAfterIsha() {
         val lateNight = ZonedDateTime.of(2026, 12, 19, 23, 30, 0, 0, casablanca)
