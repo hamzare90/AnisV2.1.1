@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">أنيس</string>
+    <string name="app_tagline">رفيقك في رحلتك الإيمانية</string>
+
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_listen">الاستماع</string>
+    <string name="nav_library">المكتبة</string>
+    <string name="nav_prayer">الصلاة</string>
+    <string name="nav_azkar">الأذكار</string>
+
+    <string name="home_continue">متابعة الاستماع</string>
+    <string name="home_continue_none">لم تبدأ الاستماع بعد</string>
+    <string name="home_continue_hint">اختر قارئًا من تبويب الاستماع</string>
+    <string name="home_services">الخدمات</string>
+    <string name="home_tile_quran">المصحف</string>
+    <string name="home_tile_quran_sub">قراءة واستماع</string>
+    <string name="home_tile_ambience">الأجواء</string>
+    <string name="home_tile_ambience_sub">أصوات هادئة</string>
+    <string name="home_tile_adhan">الأذان</string>
+    <string name="home_tile_adhan_sub">مواقيت الصلاة</string>
+    <string name="home_tile_azkar">الأذكار</string>
+    <string name="home_tile_azkar_sub">ذكر ودعاء</string>
+    <string name="home_tile_qibla">القبلة</string>
+    <string name="home_tile_qibla_sub">اتجاه الكعبة</string>
+    <string name="home_tile_night">الوضع الليلي</string>
+    <string name="home_tile_night_sub">مظهر مريح للعين</string>
+    <string name="home_next_prayer">الصلاة القادمة</string>
+
+    <string name="listen_reciters">القرّاء</string>
+    <string name="listen_loading">جارٍ تحميل القرّاء…</string>
+    <string name="listen_error">تعذر تحميل القرّاء</string>
+    <string name="listen_retry">إعادة المحاولة</string>
+    <string name="listen_now_playing">يُشغّل الآن</string>
+    <string name="listen_nothing">لم يتم اختيار سورة</string>
+    <string name="listen_play">تشغيل</string>
+    <string name="listen_pause">إيقاف مؤقت</string>
+    <string name="listen_queue">قائمة التشغيل</string>
+    <string name="listen_favourite">المفضلة</string>
+    <string name="listen_download">تحميل</string>
+    <string name="listen_share">مشاركة</string>
+    <string name="listen_download_started">بدأ التحميل</string>
+    <string name="listen_share_text">%1$s — %2$s\nمن تطبيق أنيس</string>
+    <string name="listen_surahs">السور</string>
+
+    <string name="prayer_title">الصلاة</string>
+    <string name="prayer_city">الدار البيضاء</string>
+    <string name="prayer_next">الصلاة القادمة</string>
+    <string name="prayer_remaining">متبقٍ</string>
+    <string name="prayer_loading">جارٍ جلب المواقيت…</string>
+    <string name="prayer_error">تعذر جلب المواقيت</string>
+    <string name="prayer_fajr">الفجر</string>
+    <string name="prayer_sunrise">الشروق</string>
+    <string name="prayer_dhuhr">الظهر</string>
+    <string name="prayer_asr">العصر</string>
+    <string name="prayer_maghrib">المغرب</string>
+    <string name="prayer_isha">العشاء</string>
+
+    <string name="azkar_title">الأذكار</string>
+    <string name="azkar_morning">أذكار الصباح</string>
+    <string name="azkar_evening">أذكار المساء</string>
+
+    <string name="library_title">المكتبة</string>
+    <string name="library_favourites">المفضلة</string>
+    <string name="library_empty">لا شيء محفوظ بعد</string>
+    <string name="library_empty_hint">اضغط على القلب في المشغّل لحفظ سورة</string>
+
+    <string name="cd_settings">الإعدادات</string>
+    <string name="cd_theme">تبديل المظهر</string>
+</resources>
