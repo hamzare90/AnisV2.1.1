@@ -48,6 +48,7 @@ import com.anis.app.core.DhikrCounter
 import com.anis.app.data.adhkar.AdhkarCategories
 import com.anis.app.data.adhkar.Dhikr
 import com.anis.app.ui.components.GlassCard
+import com.anis.app.core.toArabicDigits
 import com.anis.app.ui.theme.AnisTheme
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -162,7 +163,8 @@ fun AzkarScreen(app: AnisApp) {
                                 )
                                 Spacer(Modifier.size(10.dp))
                                 Text(
-                                    text = "$count / ${dhikr.count}",
+                                    text = if (arabic) "${count.toArabicDigits()} / ${dhikr.count.toArabicDigits()}"
+                                    else "$count / ${dhikr.count}",
                                     fontSize = 12.sp,
                                     color = if (done) c.gold else c.textSecondary,
                                     // Left to right, or "0 / 3" reads as "3 / 0" in Arabic.
