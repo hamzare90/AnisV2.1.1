@@ -1,4 +1,4 @@
-package com.anis.islamic.data
+package com.anis.app.data
 
 /** Morning and evening azkar. Static content, no network. */
 object AzkarData {

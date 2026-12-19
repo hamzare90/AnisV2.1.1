@@ -1,9 +1,9 @@
-package com.anis.islamic
+package com.anis.app
 
 import android.app.Application
 import android.content.Context
-import com.anis.islamic.data.Mp3QuranApi
-import com.anis.islamic.data.PrayerApi
+import com.anis.app.data.Mp3QuranApi
+import com.anis.app.data.PrayerApi
 
 class AnisApp : Application() {
     val recitersApi by lazy { Mp3QuranApi() }

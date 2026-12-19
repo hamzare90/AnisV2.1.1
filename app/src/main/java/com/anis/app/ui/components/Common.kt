@@ -1,4 +1,4 @@
-package com.anis.islamic.ui.components
+package com.anis.app.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -16,7 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.anis.islamic.ui.theme.AnisTheme
+import com.anis.app.ui.theme.AnisTheme
 
 /** The glass card every screen builds on: one token set, light and dark. */
 @Composable

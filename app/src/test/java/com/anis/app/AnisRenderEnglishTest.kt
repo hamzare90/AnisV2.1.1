@@ -1,4 +1,4 @@
-package com.anis.islamic
+package com.anis.app
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -13,14 +13,10 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
-/**
- * Captures Home and Listening in Arabic and English. The app's language is switched through the
- * resources configuration so the same activity renders both directions.
- */
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [34], qualifiers = "ar-rSA-w412dp-h915dp-xxhdpi")
+@Config(sdk = [34], qualifiers = "en-rUS-w412dp-h915dp-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class AnisRenderTest {
+class AnisRenderEnglishTest {
 
     @get:Rule
     val rule = createAndroidComposeRule<MainActivity>()
@@ -38,11 +34,11 @@ class AnisRenderTest {
     }
 
     @Test
-    fun homeAndListeningInBothLanguages() {
+    fun homeAndListeningInEnglish() {
         rule.waitForIdle()
-        shot("home-ar.png")
+        shot("home-en.png")
         rule.onNodeWithTag("nav_listen").performClick()
         rule.waitForIdle()
-        shot("listen-ar.png")
+        shot("listen-en.png")
     }
 }

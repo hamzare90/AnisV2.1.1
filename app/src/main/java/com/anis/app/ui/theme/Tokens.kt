@@ -1,4 +1,4 @@
-package com.anis.islamic.ui.theme
+package com.anis.app.ui.theme
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography

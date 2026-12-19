@@ -4,14 +4,15 @@ plugins {
 }
 
 android {
-    namespace = "com.anis.islamic"
+    namespace = "com.anis.app"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.anis.islamic"
+        applicationId = "com.anis.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
+        // Starts well above the old v19 build (versionCode 9) so no future build can be a downgrade.
+        versionCode = 100
         versionName = "2.1.1"
     }
 
@@ -44,6 +45,11 @@ dependencies {
     implementation(libs.androidx.media3.session)
     implementation(libs.okhttp)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.play.services.location)
+    implementation(libs.kotlinx.coroutines.play.services)
+    implementation(libs.adhan)
+    implementation(libs.androidx.glance.appwidget)
     testImplementation(libs.junit)
     testImplementation("org.robolectric:robolectric:4.16.1")
     testImplementation(platform(libs.androidx.compose.bom))

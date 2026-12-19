@@ -1,4 +1,4 @@
-package com.anis.islamic
+package com.anis.app
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -18,15 +18,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
-import com.anis.islamic.audio.PlayerHolder
-import com.anis.islamic.ui.components.AnisBottomBar
-import com.anis.islamic.ui.components.AnisTab
-import com.anis.islamic.ui.screens.AzkarScreen
-import com.anis.islamic.ui.screens.HomeScreen
-import com.anis.islamic.ui.screens.LibraryScreen
-import com.anis.islamic.ui.screens.ListeningScreen
-import com.anis.islamic.ui.screens.PrayerScreen
-import com.anis.islamic.ui.theme.AnisTheme
+import com.anis.app.audio.PlayerHolder
+import com.anis.app.ui.components.AnisBottomBar
+import com.anis.app.ui.components.AnisTab
+import com.anis.app.ui.screens.AzkarScreen
+import com.anis.app.ui.screens.HomeScreen
+import com.anis.app.ui.screens.LibraryScreen
+import com.anis.app.ui.screens.ListeningScreen
+import com.anis.app.ui.screens.PrayerScreen
+import com.anis.app.ui.theme.AnisTheme
 import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {

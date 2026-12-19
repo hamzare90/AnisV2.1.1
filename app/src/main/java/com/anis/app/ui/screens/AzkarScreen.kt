@@ -1,4 +1,4 @@
-package com.anis.islamic.ui.screens
+package com.anis.app.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -17,11 +17,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.anis.islamic.R
-import com.anis.islamic.data.AzkarData
-import com.anis.islamic.ui.components.GlassCard
-import com.anis.islamic.ui.components.SectionTitle
-import com.anis.islamic.ui.theme.AnisTheme
+import com.anis.app.R
+import com.anis.app.data.AzkarData
+import com.anis.app.ui.components.GlassCard
+import com.anis.app.ui.components.SectionTitle
+import com.anis.app.ui.theme.AnisTheme
 
 @Composable
 fun AzkarScreen() {

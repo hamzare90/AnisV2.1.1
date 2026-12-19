@@ -1,4 +1,4 @@
-package com.anis.islamic.data
+package com.anis.app.data
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

@@ -1,4 +1,4 @@
-package com.anis.islamic.data
+package com.anis.app.data
 
 /** The 114 surah names, in order. Content stays Arabic in both app languages by design. */
 object SurahNames {

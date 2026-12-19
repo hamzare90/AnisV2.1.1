@@ -1,4 +1,4 @@
-package com.anis.islamic.data
+package com.anis.app.data
 
 /** One reciter as mp3quran returns it, with the editions (moshafs) they recite. */
 data class Reciter(

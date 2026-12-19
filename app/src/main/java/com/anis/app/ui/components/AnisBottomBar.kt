@@ -1,4 +1,4 @@
-package com.anis.islamic.ui.components
+package com.anis.app.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -34,8 +34,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.anis.islamic.R
-import com.anis.islamic.ui.theme.AnisTheme
+import com.anis.app.R
+import com.anis.app.ui.theme.AnisTheme
 
 enum class AnisTab(val tag: String) {
     LISTEN("nav_listen"), LIBRARY("nav_library"), HOME("nav_home"), PRAYER("nav_prayer"), AZKAR("nav_azkar")

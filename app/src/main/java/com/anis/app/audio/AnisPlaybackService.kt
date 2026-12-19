@@ -1,4 +1,4 @@
-package com.anis.islamic.audio
+package com.anis.app.audio
 
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
