@@ -4,10 +4,15 @@ import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import com.anis.app.alarm.AdhanScheduler
 import com.anis.app.data.Mp3QuranApi
 import com.anis.app.data.prayer.LocationProvider
 import com.anis.app.data.prayer.LocationUseCase
 import com.anis.app.data.prayer.PrayerRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 const val ADHAN_CHANNEL = "adhan_channel"
 
@@ -18,11 +23,17 @@ class AnisApp : Application() {
     override fun onCreate() {
         super.onCreate()
         val nm = getSystemService(NotificationManager::class.java)
-        val channel = NotificationChannel(ADHAN_CHANNEL, "الأذان", NotificationManager.IMPORTANCE_HIGH).apply {
-            description = "تنبيه أوقات الصلاة"
+        val channel = NotificationChannel(
+            ADHAN_CHANNEL,
+            getString(R.string.adhan_channel_name),
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            description = getString(R.string.adhan_channel_desc)
             setSound(null, null) // the adhan itself is played by the foreground service
         }
         nm.createNotificationChannel(channel)
+        locationUseCase.onLocationChanged = { adhanScheduler.rescheduleAll() }
+        appScope.launch { runCatching { adhanScheduler.rescheduleAll() } }
     }
 
     val recitersApi by lazy { Mp3QuranApi() }
@@ -31,6 +42,11 @@ class AnisApp : Application() {
     val prayerRepo by lazy { PrayerRepository() }
     val locationProvider by lazy { LocationProvider(this) }
     val locationUseCase by lazy { LocationUseCase(locationProvider, settings) }
+
+    /** Re-books the adhan alarms after a location change, a reboot or a settings change. */
+    val adhanScheduler by lazy { AdhanScheduler(this, settings, prayerRepo) }
+
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     val prefs by lazy { getSharedPreferences("anis", Context.MODE_PRIVATE) }
 

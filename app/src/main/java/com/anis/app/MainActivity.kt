@@ -39,6 +39,20 @@ class MainActivity : ComponentActivity() {
             PlayerHolder.connect(this)
         }
         setContent {
+            // Notifications are how an adhan reaches the user; ask once, on Android 13 and later.
+            val notifPermission = androidx.activity.compose.rememberLauncherForActivityResult(
+                androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+            ) { }
+            LaunchedEffect(Unit) {
+                val needs = android.os.Build.VERSION.SDK_INT >= 33 &&
+                    androidx.core.content.ContextCompat.checkSelfPermission(
+                        this@MainActivity,
+                        android.Manifest.permission.POST_NOTIFICATIONS
+                    ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+                if (needs && !android.os.Build.FINGERPRINT.contains("robolectric", ignoreCase = true)) {
+                    notifPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                }
+            }
             var dark by remember { mutableStateOf(app.darkTheme) }
             var tab by remember { mutableStateOf(AnisTab.HOME) }
             AnisTheme(dark = dark) {

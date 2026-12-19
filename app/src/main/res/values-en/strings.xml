@@ -81,4 +81,9 @@
     <string name="prayer_searching">Searching…</string>
     <string name="prayer_no_results">No results</string>
     <string name="prayer_tomorrow">tomorrow</string>
+    <string name="adhan_notification_title">It is time for %1$s</string>
+    <string name="adhan_notification_body">Come to prayer, come to success</string>
+    <string name="adhan_stop">Stop the adhan</string>
+    <string name="adhan_channel_name">Adhan</string>
+    <string name="adhan_channel_desc">Prayer time alerts</string>
 </resources>

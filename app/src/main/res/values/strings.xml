@@ -81,4 +81,9 @@
     <string name="prayer_searching">جارٍ البحث…</string>
     <string name="prayer_no_results">لا نتائج</string>
     <string name="prayer_tomorrow">غدًا</string>
+    <string name="adhan_notification_title">حان الآن موعد صلاة %1$s</string>
+    <string name="adhan_notification_body">حيّ على الصلاة، حيّ على الفلاح</string>
+    <string name="adhan_stop">إيقاف الأذان</string>
+    <string name="adhan_channel_name">الأذان</string>
+    <string name="adhan_channel_desc">تنبيه أوقات الصلاة</string>
 </resources>

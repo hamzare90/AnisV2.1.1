@@ -36,6 +36,30 @@
         </activity>
 
         <service
+            android:name=".alarm.AdhanService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <receiver
+            android:name=".alarm.AdhanReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.anis.app.ADHAN_ALARM" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".alarm.BootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <service
             android:name=".audio.AnisPlaybackService"
             android:exported="true"
             android:foregroundServiceType="mediaPlayback">
