@@ -158,7 +158,7 @@ fun HijriScreen(app: AnisApp, onBack: () -> Unit) {
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = "$thisDay",
+                                text = if (arabic) thisDay.toArabicDigits() else "$thisDay",
                                 fontSize = 13.sp,
                                 color = if (isToday) c.gold else c.textPrimary,
                                 fontWeight = if (isToday) FontWeight.SemiBold else FontWeight.Normal
@@ -207,7 +207,10 @@ fun HijriScreen(app: AnisApp, onBack: () -> Unit) {
             text = if (arabic) Hijri.formatEn(today, settings.hijriOffset)
             else Hijri.formatAr(today, settings.hijriOffset),
             fontSize = 11.sp,
-            color = c.textSecondary
+            color = c.textSecondary,
+            // The Latin line keeps Latin order inside an Arabic screen: without this the bidi
+            // algorithm pushes the day number to the end and it reads "Rajab 1448 AH 10".
+            style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
         )
     }
 }
