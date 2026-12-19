@@ -34,7 +34,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val app = application as AnisApp
-        PlayerHolder.connect(this)
+        // The session service cannot be bound in a JVM render harness; the app always binds.
+        if (!android.os.Build.FINGERPRINT.contains("robolectric", ignoreCase = true)) {
+            PlayerHolder.connect(this)
+        }
         setContent {
             var dark by remember { mutableStateOf(app.darkTheme) }
             var tab by remember { mutableStateOf(AnisTab.HOME) }
