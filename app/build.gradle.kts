@@ -8,7 +8,10 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.anis.app"
+        // The installed id is com.anis.app2. A Galaxy S23 refused the same build under com.anis.app
+        // twice while an empty app with that id installed fine, so the id moved rather than the phone.
+        // Overridable for a side-by-side test install: -PappId=<id>.
+        applicationId = (findProperty("appId") as String?) ?: "com.anis.app2"
         minSdk = 24
         targetSdk = 36
         // Starts well above the old v19 build (versionCode 9) so no future build can be a downgrade.
