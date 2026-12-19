@@ -1,11 +1,28 @@
 package com.anis.app
 
 import android.app.Application
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.content.Context
 import com.anis.app.data.Mp3QuranApi
 import com.anis.app.data.PrayerApi
 
+const val ADHAN_CHANNEL = "adhan_channel"
+
 class AnisApp : Application() {
+
+    val settings by lazy { com.anis.app.data.settings.SettingsRepository(this) }
+
+    override fun onCreate() {
+        super.onCreate()
+        val nm = getSystemService(NotificationManager::class.java)
+        val channel = NotificationChannel(ADHAN_CHANNEL, "الأذان", NotificationManager.IMPORTANCE_HIGH).apply {
+            description = "تنبيه أوقات الصلاة"
+            setSound(null, null) // the adhan itself is played by the foreground service
+        }
+        nm.createNotificationChannel(channel)
+    }
+
     val recitersApi by lazy { Mp3QuranApi() }
     val prayerApi by lazy { PrayerApi() }
 

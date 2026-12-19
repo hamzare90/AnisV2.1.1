@@ -73,7 +73,12 @@ fun HomeScreen(
         Text(stringResource(R.string.app_name), style = MaterialTheme.typography.displaySmall, color = c.gold)
         Text(stringResource(R.string.app_tagline), style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
         Spacer(Modifier.height(4.dp))
-        Text(today, fontSize = 12.sp, color = c.textSecondary)
+        val hijri = if (Locale.getDefault().language == "ar") {
+            com.anis.app.core.Hijri.formatAr(LocalDate.now())
+        } else {
+            com.anis.app.core.Hijri.formatEn(LocalDate.now())
+        }
+        Text("$hijri · $today", fontSize = 12.sp, color = c.textSecondary)
         Spacer(Modifier.height(20.dp))
 
         // Continue listening
