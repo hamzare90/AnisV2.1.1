@@ -9,13 +9,28 @@ Arabic first, with an English translation of the interface.
 - Audio sources and their terms: `docs/AUDIO-SOURCES.md`
 - Everything the app credits: `docs/ATTRIBUTIONS.md`
 
-## Development tooling: `skills/replica/`
+## Development tooling under `skills/`
 
-This folder holds a vendored copy of the [replica-skill](https://github.com/Jakeschincariol/replica-skill)
-pack by Jake Schincariol, MIT licensed, vendored on 20 December 2026 from commit
-`77c9436fb3d18c3d58169efb8caf4fe906b0dc51`. It is a set of agent skills (markdown plus small
-standard-library Python utilities) used while working on this repository.
+`skills/` holds vendored copies of agent-skill packs, used while working on this repository. They are
+reference material for how the app is written: markdown skills, templates and small standard-library
+Python utilities. **None of it is part of the Android app.** Nothing under `skills/` is in a Gradle
+source set, in the test source sets, or in the APK, and no file there is executed by the build or by CI.
 
-It is **not part of the Android app**: nothing under `skills/` is compiled, packaged into the APK, or
-picked up by the test source sets. The licence and the exact provenance are in
-`skills/replica/LICENSE` and `skills/replica/ATTRIBUTION.md`.
+Each folder keeps its upstream structure, carries the upstream licence verbatim, and has an
+`ATTRIBUTION.md` naming the source, the copyright line, the licence, the date it was vendored and the
+commit it was taken from. The upstream `README.md` is kept as `UPSTREAM-README.md` so it cannot be
+mistaken for this repository's own.
+
+| Folder | Source | Licence | Skills |
+| --- | --- | --- | --- |
+| `skills/replica/` | [Jakeschincariol/replica-skill](https://github.com/Jakeschincariol/replica-skill) | MIT | 11 |
+| `skills/kotlin-android/` | [almasumdev/awesome-kotlin-android-agent-skills](https://github.com/almasumdev/awesome-kotlin-android-agent-skills) | MIT (code) and CC BY 4.0 (docs) | 20 |
+| `skills/mobile-umbrella/` | [almasumdev/awesome-mobile-agent-skills](https://github.com/almasumdev/awesome-mobile-agent-skills) | MIT (code) and CC BY 4.0 (docs) | 20 |
+| `skills/android-community/` | [lennonpetrick/android-agent-skills](https://github.com/lennonpetrick/android-agent-skills) | MIT | 3 |
+| `skills/agent-skills-android/` | [GuillemRoca/agent-skills-android](https://github.com/GuillemRoca/agent-skills-android) | MIT | 30 |
+| `skills/performance-compose/` | [santimattius/performance-compose-skills](https://github.com/santimattius/performance-compose-skills) | Apache 2.0 | 10 |
+| `skills/android-senior/` | [KarshC/android-senior-agent](https://github.com/KarshC/android-senior-agent) | MIT | 3 |
+| `skills/awesome-android-agent-skills/` | [new-silvermoon/awesome-android-agent-skills](https://github.com/new-silvermoon/awesome-android-agent-skills) | Apache 2.0 | 17 |
+
+Every entry was read at its own LICENSE before it was copied: MIT, Apache 2.0 and CC BY 4.0 all allow
+redistribution with the notice kept, which is what the `LICENSE` and `ATTRIBUTION.md` files do.
