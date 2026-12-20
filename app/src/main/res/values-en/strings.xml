@@ -105,7 +105,7 @@
     <string name="quran_reciter">Mishary Rashid Alafasy</string>
     <string name="listen_offline">No network connection, and the reciter list comes from the internet.</string>
     <string name="listen_offline_hint">The whole Quran reads offline from Quran on the home screen.</string>
-    <string name="prayer_audio_credit">Adhan: Beautiful adhan — Adam-synagda, Wikimedia Commons, CC0 1.0</string>
+    <string name="prayer_audio_credit">Adhan recording from Wikimedia Commons, CC0 1.0</string>
     <string name="azkar_offline_note">The whole collection ships with the app and works offline</string>
     <string name="azkar_loading">Preparing the adhkar…</string>
     <string name="azkar_done">Done</string>
@@ -144,4 +144,7 @@
     <string name="home_tools">Tools</string>
     <string name="widget_next_prayer">Next prayer</string>
     <string name="settings_credits_fonts">Fonts: Cairo, Amiri and Amiri Quran, SIL OFL 1.1</string>
+    <string name="licences_title">Sources and licences</string>
+    <string name="licences_intro">Every source this app uses, with its licence and a link. The licence texts themselves are shipped inside the app.</string>
+    <string name="settings_open_licences">Open sources and licences</string>
 </resources>

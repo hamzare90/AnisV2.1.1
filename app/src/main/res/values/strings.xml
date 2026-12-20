@@ -105,7 +105,7 @@
     <string name="quran_reciter">مشاري راشد العفاسي</string>
     <string name="listen_offline">لا يوجد اتصال بالشبكة، وقائمة القرّاء تُجلب من الإنترنت.</string>
     <string name="listen_offline_hint">المصحف كاملًا يُقرأ بدون إنترنت من المصحف في الرئيسية.</string>
-    <string name="prayer_audio_credit">الأذان: Beautiful adhan — Adam-synagda، ويكيميديا كومنز، CC0 1.0</string>
+    <string name="prayer_audio_credit">تسجيل الأذان من ويكيميديا كومنز، برخصة CC0 1.0</string>
     <string name="azkar_offline_note">مجموعة كاملة داخل التطبيق، تعمل بدون إنترنت</string>
     <string name="azkar_loading">جارٍ تحضير الأذكار…</string>
     <string name="azkar_done">تم</string>
@@ -144,4 +144,7 @@
     <string name="home_tools">أدوات</string>
     <string name="widget_next_prayer">الصلاة القادمة</string>
     <string name="settings_credits_fonts">الخطوط: Cairo وAmiri وAmiri Quran، برخصة SIL OFL 1.1</string>
+    <string name="licences_title">المصادر والتراخيص</string>
+    <string name="licences_intro">كل مصدر يستخدمه التطبيق، برخصته ورابطه. نصوص الرخص نفسها محفوظة داخل التطبيق.</string>
+    <string name="settings_open_licences">عرض المصادر والتراخيص</string>
 </resources>

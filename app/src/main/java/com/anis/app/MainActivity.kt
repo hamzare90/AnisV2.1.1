@@ -156,8 +156,10 @@ private fun AnisRoot(
                         app = app,
                         dark = dark,
                         onToggleTheme = onToggleTheme,
-                        onBack = onBack
+                        onBack = onBack,
+                        onOpenLicences = { onPush(Dest.Route("licences")) }
                     )
+                    "licences" -> com.anis.app.ui.screens.LicencesScreen(onBack = onBack)
                 }
                 is Dest.Reader -> com.anis.app.ui.screens.QuranScreen(
                     app = app,

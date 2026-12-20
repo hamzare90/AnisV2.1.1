@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -51,7 +52,8 @@ fun SettingsScreen(
     app: AnisApp,
     dark: Boolean,
     onToggleTheme: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onOpenLicences: () -> Unit = {}
 ) {
     val c = AnisTheme.colors
     val scope = rememberCoroutineScope()
@@ -193,6 +195,23 @@ fun SettingsScreen(
         Spacer(Modifier.height(20.dp))
 
         SectionTitle(stringResource(R.string.settings_credits))
+        GlassCard(modifier = Modifier.testTag("settings_licences").clickable { onOpenLicences() }) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.settings_open_licences),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = c.gold,
+                    modifier = Modifier.weight(1f)
+                )
+                Icon(
+                    Icons.Rounded.ChevronLeft,
+                    contentDescription = null,
+                    tint = c.gold,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+        Spacer(Modifier.height(10.dp))
         GlassCard {
             Column {
                 Text(stringResource(R.string.prayer_audio_credit), fontSize = 12.sp, color = c.textPrimary)
