@@ -30,9 +30,14 @@ data class UserSettings(
     val tasbihCount: Int = 0,
     val lastSurah: Int = 0,
     val lastAyah: Int = 1,
-    /** Where the listener stopped in each surah, in milliseconds. */
-    val positions: Map<Int, Long> = emptyMap(),
-    /** The single continue-listening point: the surah and the millisecond. */
+    /**
+     * Where the listener stopped, keyed "reciter|surah", in milliseconds. Keyed by the recording and
+     * not just the surah: two reciters take different times over the same surah, so a timestamp from
+     * one recording is meaningless in the other.
+     */
+    val positions: Map<String, Long> = emptyMap(),
+    /** The single continue-listening point: which reciter, which surah, which millisecond. */
+    val lastReciterId: String? = null,
     val lastPositionMs: Long = 0,
     val bookmarks: Set<String> = emptySet()
 )
@@ -56,6 +61,7 @@ class SettingsRepository(context: Context) {
         val BOOKMARKS = stringSetPreferencesKey("bookmarks")
         val POSITIONS = stringSetPreferencesKey("positions")
         val LAST_POS_MS = intPreferencesKey("last_position_ms")
+        val LAST_RECITER = stringPreferencesKey("last_reciter")
         val ADHKAR_DAY = intPreferencesKey("adhkar_day")
         val ADHKAR_COUNTS = stringSetPreferencesKey("adhkar_counts")
     }
@@ -76,11 +82,12 @@ class SettingsRepository(context: Context) {
             lastSurah = p[K.LAST_SURAH] ?: 0,
             lastAyah = p[K.LAST_AYAH] ?: 1,
             positions = (p[K.POSITIONS] ?: emptySet()).mapNotNull { entry ->
-                val parts = entry.split('=')
-                val surah = parts.getOrNull(0)?.toIntOrNull() ?: return@mapNotNull null
-                val ms = parts.getOrNull(1)?.toLongOrNull() ?: return@mapNotNull null
-                surah to ms
+                val key = entry.substringBefore('=')
+                val ms = entry.substringAfter('=', "").toLongOrNull() ?: return@mapNotNull null
+                if (!key.contains('|')) return@mapNotNull null
+                key to ms
             }.toMap(),
+            lastReciterId = p[K.LAST_RECITER],
             lastPositionMs = (p[K.LAST_POS_MS] ?: 0).toLong(),
             bookmarks = p[K.BOOKMARKS] ?: emptySet()
         )
@@ -148,15 +155,20 @@ class SettingsRepository(context: Context) {
      * Remembers where the listener stopped. The per-surah map is what resume reads; the single
      * last position is what the home card's continue button uses.
      */
-    suspend fun setPlaybackPosition(surah: Int, ms: Long) = ds.edit { prefs ->
-        val current = (prefs[K.POSITIONS] ?: emptySet())
-            .filterNot { it.substringBefore('=') == surah.toString() }
-            .toSet()
-        prefs[K.POSITIONS] = current + "$surah=$ms"
+    suspend fun setPlaybackPosition(reciterId: String, surah: Int, ms: Long) = ds.edit { prefs ->
+        val key = resumeKey(reciterId, surah)
+        val current = (prefs[K.POSITIONS] ?: emptySet()).filterNot { it.substringBefore('=') == key }.toSet()
+        prefs[K.POSITIONS] = current + "$key=$ms"
+        prefs[K.LAST_RECITER] = reciterId
         prefs[K.LAST_SURAH] = surah
         prefs[K.LAST_POS_MS] = ms.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
     }
 
-    suspend fun positionOf(surah: Int): Long =
-        settings.first().positions[surah] ?: 0L
+    /** Milliseconds to start at in this recording; zero when this reciter has not been played here. */
+    suspend fun positionOf(reciterId: String, surah: Int): Long =
+        settings.first().positions[resumeKey(reciterId, surah)] ?: 0L
+
+    companion object {
+        fun resumeKey(reciterId: String, surah: Int): String = "$reciterId|$surah"
+    }
 }
