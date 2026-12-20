@@ -144,8 +144,9 @@ fun AzkarScreen(app: AnisApp) {
                         Column(modifier = Modifier.fillMaxWidth()) {
                             Text(
                                 text = dhikr.text,
-                                fontFamily = com.anis.app.ui.theme.AmiriQuran,
-                                fontSize = 19.sp,
+                                // Adhkar are hadith and dhikr, not mushaf text: Amiri at 19sp keeps them
+                                // compact, where Amiri Quran's marks and wide spacing run loose.
+                                style = com.anis.app.ui.theme.AnisType.quote(19),
                                 lineHeight = 36.sp,
                                 color = c.textPrimary
                             )

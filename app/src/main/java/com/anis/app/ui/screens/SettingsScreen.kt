@@ -200,6 +200,8 @@ fun SettingsScreen(
                 Text(stringResource(R.string.settings_credit_fonts), fontSize = 12.sp, color = c.textSecondary)
                 Spacer(Modifier.height(6.dp))
                 Text(stringResource(R.string.settings_credit_quran), fontSize = 12.sp, color = c.textSecondary)
+                Spacer(Modifier.height(6.dp))
+                Text(stringResource(R.string.settings_credit_recitations), fontSize = 12.sp, color = c.textSecondary)
             }
         }
         Spacer(Modifier.height(24.dp))

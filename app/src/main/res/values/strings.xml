@@ -123,8 +123,9 @@
     <string name="settings_theme_light">الوضع النهاري</string>
     <string name="settings_theme_switch">تبديل</string>
     <string name="settings_credits">المصادر والتراخيص</string>
-    <string name="settings_credit_fonts">خطوط Cairo وAmiri Quran برخصة SIL Open Font License 1.1</string>
+    <string name="settings_credit_fonts">الخطوط: Cairo وAmiri وAmiri Quran، برخصة SIL Open Font License 1.1، وملفات الرخصة داخل التطبيق</string>
     <string name="settings_credit_quran">نص المصحف العثماني من api.alquran.cloud</string>
+    <string name="settings_credit_recitations">التلاوات من mp3quran.net، تُبث وتُنزَّل من خوادمهم مباشرة</string>
     <string name="tasbih_title">السبحة</string>
     <string name="tasbih_subtitle">اضغط في أي مكان في البطاقة للتسبيح</string>
     <string name="tasbih_of">من %1$s</string>
@@ -142,4 +143,5 @@
     <string name="hijri_offset">فرق اليوم</string>
     <string name="home_tools">أدوات</string>
     <string name="widget_next_prayer">الصلاة القادمة</string>
+    <string name="settings_credits_fonts">الخطوط: Cairo وAmiri وAmiri Quran، برخصة SIL OFL 1.1</string>
 </resources>

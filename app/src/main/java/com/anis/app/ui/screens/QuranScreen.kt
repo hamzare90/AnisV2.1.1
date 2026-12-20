@@ -205,8 +205,7 @@ private fun SurahIndex(app: AnisApp, onOpenSurah: (Int, Int) -> Unit) {
                                 )
                                 Text(
                                     text = ayah.text,
-                                    fontFamily = com.anis.app.ui.theme.AmiriQuran,
-                                    fontSize = 20.sp,
+                                    style = com.anis.app.ui.theme.AnisType.scripture(20),
                                     lineHeight = 38.sp,
                                     color = c.textPrimary,
                                     maxLines = 2
@@ -327,8 +326,7 @@ private fun SurahReader(app: AnisApp, surah: Int, onBack: () -> Unit) {
                             text = stringResource(R.string.quran_basmala),
                             modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
                             textAlign = TextAlign.Center,
-                            fontFamily = com.anis.app.ui.theme.AmiriQuran,
-                            fontSize = 22.sp,
+                            style = com.anis.app.ui.theme.AnisType.scripture(22),
                             color = c.gold
                         )
                     }
@@ -343,8 +341,7 @@ private fun SurahReader(app: AnisApp, surah: Int, onBack: () -> Unit) {
                     ) {
                         Text(
                             text = ayah.text,
-                            fontFamily = com.anis.app.ui.theme.AmiriQuran,
-                            fontSize = 23.sp,
+                            style = com.anis.app.ui.theme.AnisType.scripture(23),
                             lineHeight = 54.sp,
                             color = c.textPrimary
                         )

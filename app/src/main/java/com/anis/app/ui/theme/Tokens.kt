@@ -111,14 +111,21 @@ private fun scheme(c: AnisColors) = if (c.isDark) darkColorScheme(
 )
 
 private val AnisTypography = Typography(
-    displaySmall = TextStyle(fontFamily = Cairo, fontWeight = FontWeight.Bold, fontSize = 30.sp),
-    headlineMedium = TextStyle(fontFamily = Cairo, fontWeight = FontWeight.Bold, fontSize = 24.sp),
-    titleLarge = TextStyle(fontFamily = Cairo, fontWeight = FontWeight.Bold, fontSize = 19.sp),
-    titleMedium = TextStyle(fontFamily = Cairo, fontWeight = FontWeight.SemiBold, fontSize = 16.sp),
-    bodyLarge = TextStyle(fontFamily = Cairo, fontSize = 15.sp),
-    bodyMedium = TextStyle(fontFamily = Cairo, fontSize = 14.sp),
-    labelMedium = TextStyle(fontFamily = Cairo, fontWeight = FontWeight.Medium, fontSize = 12.sp),
-    labelSmall = TextStyle(fontFamily = Cairo, fontWeight = FontWeight.Medium, fontSize = 11.sp)
+    displayLarge = AnisType.display,
+    displayMedium = AnisType.displaySmall,
+    displaySmall = AnisType.displaySmall,
+    headlineLarge = AnisType.headline,
+    headlineMedium = AnisType.headline,
+    headlineSmall = AnisType.headlineSmall,
+    titleLarge = AnisType.headlineSmall,
+    titleMedium = AnisType.title,
+    titleSmall = AnisType.label,
+    bodyLarge = AnisType.body,
+    bodyMedium = AnisType.bodySmall,
+    bodySmall = AnisType.caption,
+    labelLarge = AnisType.label,
+    labelMedium = AnisType.caption,
+    labelSmall = AnisType.caption
 )
 
 @Composable

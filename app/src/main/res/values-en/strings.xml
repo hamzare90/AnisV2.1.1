@@ -123,8 +123,9 @@
     <string name="settings_theme_light">Day mode</string>
     <string name="settings_theme_switch">Switch</string>
     <string name="settings_credits">Sources and licences</string>
-    <string name="settings_credit_fonts">Cairo and Amiri Quran fonts under the SIL Open Font License 1.1</string>
+    <string name="settings_credit_fonts">Fonts: Cairo, Amiri and Amiri Quran, SIL Open Font License 1.1, licence files shipped in the app</string>
     <string name="settings_credit_quran">Uthmani Quran text from api.alquran.cloud</string>
+    <string name="settings_credit_recitations">Recitations from mp3quran.net, streamed and downloaded from their own servers</string>
     <string name="tasbih_title">Tasbih</string>
     <string name="tasbih_subtitle">Tap anywhere on the card to count</string>
     <string name="tasbih_of">of %1$s</string>
@@ -142,4 +143,5 @@
     <string name="hijri_offset">Day offset</string>
     <string name="home_tools">Tools</string>
     <string name="widget_next_prayer">Next prayer</string>
+    <string name="settings_credits_fonts">Fonts: Cairo, Amiri and Amiri Quran, SIL OFL 1.1</string>
 </resources>
