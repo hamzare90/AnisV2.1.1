@@ -1,0 +1,60 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "performance-compose-skills",
+  "version": "1.3.1",
+  "owner": {
+    "name": "Santiago Mattiauda",
+    "url": "https://github.com/santimattius"
+  },
+  "metadata": {
+    "description": "Performance-first AI agent skills for Jetpack Compose and Compose Multiplatform. Skills lead with the Composition → Layout → Drawing model; compose-audit scans codebases and routes findings to the canonical fix skills."
+  },
+  "plugins": [
+    {
+      "name": "performance-compose-skills",
+      "description": "Performance-first agent skills for Jetpack Compose and Compose Multiplatform — recomposition, modifiers, effects, animations, architecture, Navigation 3, previews, accessibility, and compose-audit grounded in the Composition → Layout → Drawing model.",
+      "repository": "https://github.com/santimattius/performance-compose-skills",
+      "version": "1.3.1",
+      "author": {
+        "name": "Santiago Mattiauda",
+        "url": "https://github.com/santimattius"
+      },
+      "license": "Apache-2.0",
+      "category": "development",
+      "keywords": [
+        "android",
+        "kotlin",
+        "jetpack-compose",
+        "compose-multiplatform",
+        "compose-performance",
+        "recomposition",
+        "modifiers",
+        "effects",
+        "animations",
+        "navigation",
+        "previews",
+        "accessibility",
+        "performance",
+        "compose-composition-core",
+        "compose-modifier-system",
+        "compose-effects",
+        "compose-animations",
+        "compose-architecture",
+        "compose-navigation-nav3",
+        "compose-previews-tooling",
+        "compose-quality",
+        "compose-audit"
+      ],
+      "tags": [
+        "jetpack-compose",
+        "compose-multiplatform",
+        "compose-performance",
+        "compose-audit",
+        "recomposition",
+        "performance",
+        "android"
+      ],
+      "source": "./"
+    }
+  ]
+}

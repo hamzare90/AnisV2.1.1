@@ -1,0 +1,20 @@
+{
+  "name": "performance-compose-skills",
+  "interface": {
+    "displayName": "Performance Compose Skills"
+  },
+  "plugins": [
+    {
+      "name": "performance-compose-skills",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Coding"
+    }
+  ]
+}

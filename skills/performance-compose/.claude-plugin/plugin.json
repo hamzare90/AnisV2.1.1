@@ -1,0 +1,36 @@
+{
+  "name": "performance-compose-skills",
+  "version": "1.3.1",
+  "description": "Performance-first agent skills for Jetpack Compose and Compose Multiplatform — recomposition, modifiers, effects, animations, architecture, Navigation 3, previews, accessibility, and compose-audit (context-aware audits with severity routing) grounded in the Composition → Layout → Drawing model.",
+  "author": {
+    "name": "Santiago Mattiauda",
+    "url": "https://github.com/santimattius"
+  },
+  "license": "Apache-2.0",
+  "repository": "https://github.com/santimattius/performance-compose-skills",
+  "keywords": [
+    "android",
+    "kotlin",
+    "jetpack-compose",
+    "compose-multiplatform",
+    "compose-performance",
+    "recomposition",
+    "modifiers",
+    "effects",
+    "animations",
+    "navigation",
+    "previews",
+    "accessibility",
+    "performance",
+    "compose-composition-core",
+    "compose-modifier-system",
+    "compose-effects",
+    "compose-animations",
+    "compose-architecture",
+    "compose-navigation-nav3",
+    "compose-previews-tooling",
+    "compose-quality",
+    "compose-audit"
+  ],
+  "skills": ["./skills"]
+}
