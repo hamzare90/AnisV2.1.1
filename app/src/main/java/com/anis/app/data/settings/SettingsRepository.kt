@@ -30,6 +30,10 @@ data class UserSettings(
     val tasbihCount: Int = 0,
     val lastSurah: Int = 0,
     val lastAyah: Int = 1,
+    /** Where the listener stopped in each surah, in milliseconds. */
+    val positions: Map<Int, Long> = emptyMap(),
+    /** The single continue-listening point: the surah and the millisecond. */
+    val lastPositionMs: Long = 0,
     val bookmarks: Set<String> = emptySet()
 )
 
@@ -50,6 +54,8 @@ class SettingsRepository(context: Context) {
         val LAST_SURAH = intPreferencesKey("last_surah")
         val LAST_AYAH = intPreferencesKey("last_ayah")
         val BOOKMARKS = stringSetPreferencesKey("bookmarks")
+        val POSITIONS = stringSetPreferencesKey("positions")
+        val LAST_POS_MS = intPreferencesKey("last_position_ms")
         val ADHKAR_DAY = intPreferencesKey("adhkar_day")
         val ADHKAR_COUNTS = stringSetPreferencesKey("adhkar_counts")
     }
@@ -69,6 +75,13 @@ class SettingsRepository(context: Context) {
             tasbihCount = p[K.TASBIH] ?: 0,
             lastSurah = p[K.LAST_SURAH] ?: 0,
             lastAyah = p[K.LAST_AYAH] ?: 1,
+            positions = (p[K.POSITIONS] ?: emptySet()).mapNotNull { entry ->
+                val parts = entry.split('=')
+                val surah = parts.getOrNull(0)?.toIntOrNull() ?: return@mapNotNull null
+                val ms = parts.getOrNull(1)?.toLongOrNull() ?: return@mapNotNull null
+                surah to ms
+            }.toMap(),
+            lastPositionMs = (p[K.LAST_POS_MS] ?: 0).toLong(),
             bookmarks = p[K.BOOKMARKS] ?: emptySet()
         )
     }
@@ -130,4 +143,20 @@ class SettingsRepository(context: Context) {
         it[K.LAST_SURAH] = surah
         it[K.LAST_AYAH] = ayah
     }
+
+    /**
+     * Remembers where the listener stopped. The per-surah map is what resume reads; the single
+     * last position is what the home card's continue button uses.
+     */
+    suspend fun setPlaybackPosition(surah: Int, ms: Long) = ds.edit { prefs ->
+        val current = (prefs[K.POSITIONS] ?: emptySet())
+            .filterNot { it.substringBefore('=') == surah.toString() }
+            .toSet()
+        prefs[K.POSITIONS] = current + "$surah=$ms"
+        prefs[K.LAST_SURAH] = surah
+        prefs[K.LAST_POS_MS] = ms.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+    }
+
+    suspend fun positionOf(surah: Int): Long =
+        settings.first().positions[surah] ?: 0L
 }
