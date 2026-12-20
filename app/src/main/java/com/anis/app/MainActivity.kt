@@ -94,11 +94,27 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+/**
+ * The screens that are pushed over the tabs. A screen knows which tab it belongs to, so the bottom bar
+ * can show the right destination while it is open instead of falling back to Home.
+ */
+enum class AppScreen(val key: String, val parentTab: AnisTab) {
+    SETTINGS("settings", AnisTab.HOME),
+    LICENCES("licences", AnisTab.HOME),
+    TASBIH("tasbih", AnisTab.AZKAR),
+    QIBLA("qibla", AnisTab.PRAYER),
+    HIJRI("hijri", AnisTab.HOME);
+
+    companion object {
+        fun fromKey(key: String): AppScreen? = entries.firstOrNull { it.key == key }
+    }
+}
+
 /** What is on screen. The stack of these is the app's whole navigation state. */
 sealed interface Dest {
     data class Tab(val tab: AnisTab) : Dest
     data class Reader(val surah: Int) : Dest
-    data class Route(val name: String) : Dest
+    data class Screen(val screen: AppScreen) : Dest
 }
 
 @Composable
@@ -148,18 +164,18 @@ private fun AnisRoot(
         ) {
         Box(modifier = Modifier.fillMaxHeight().widthIn(max = 720.dp)) {
             when (here) {
-                is Dest.Route -> when (here.name) {
-                    "tasbih" -> com.anis.app.ui.screens.TasbihScreen(app = app, onBack = onBack)
-                    "qibla" -> com.anis.app.ui.screens.QiblaScreen(app = app, onBack = onBack)
-                    "hijri" -> com.anis.app.ui.screens.HijriScreen(app = app, onBack = onBack)
-                    "settings" -> com.anis.app.ui.screens.SettingsScreen(
+                is Dest.Screen -> when (here.screen) {
+                    AppScreen.TASBIH -> com.anis.app.ui.screens.TasbihScreen(app = app, onBack = onBack)
+                    AppScreen.QIBLA -> com.anis.app.ui.screens.QiblaScreen(app = app, onBack = onBack)
+                    AppScreen.HIJRI -> com.anis.app.ui.screens.HijriScreen(app = app, onBack = onBack)
+                    AppScreen.SETTINGS -> com.anis.app.ui.screens.SettingsScreen(
                         app = app,
                         dark = dark,
                         onToggleTheme = onToggleTheme,
                         onBack = onBack,
-                        onOpenLicences = { onPush(Dest.Route("licences")) }
+                        onOpenLicences = { onPush(Dest.Screen(AppScreen.LICENCES)) }
                     )
-                    "licences" -> com.anis.app.ui.screens.LicencesScreen(onBack = onBack)
+                    AppScreen.LICENCES -> com.anis.app.ui.screens.LicencesScreen(onBack = onBack)
                 }
                 is Dest.Reader -> com.anis.app.ui.screens.QuranScreen(
                     app = app,
@@ -177,8 +193,10 @@ private fun AnisRoot(
                         onOpenPrayer = { onTab(AnisTab.PRAYER) },
                         onOpenAzkar = { onTab(AnisTab.AZKAR) },
                         onOpenQuran = { onPush(Dest.Reader(0)) },
-                        onOpenTools = { onPush(Dest.Route(it)) },
-                        onOpenSettings = { onPush(Dest.Route("settings")) }
+                        onOpenTools = { key ->
+                            AppScreen.fromKey(key)?.let { onPush(Dest.Screen(it)) }
+                        },
+                        onOpenSettings = { onPush(Dest.Screen(AppScreen.SETTINGS)) }
                     )
                     AnisTab.LISTEN -> ListeningScreen(app = app, playback = playback)
                     AnisTab.LIBRARY -> LibraryScreen(
@@ -194,7 +212,11 @@ private fun AnisRoot(
         }
         }
         AnisBottomBar(
-            selected = (here as? Dest.Tab)?.tab ?: AnisTab.HOME,
+            selected = when (here) {
+                is Dest.Tab -> here.tab
+                is Dest.Screen -> here.screen.parentTab
+                is Dest.Reader -> AnisTab.LIBRARY
+            },
             onSelect = onTab,
             modifier = Modifier
                 .align(androidx.compose.ui.Alignment.BottomCenter)

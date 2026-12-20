@@ -3,7 +3,10 @@ package com.anis.app
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
@@ -86,6 +89,43 @@ class NavigationTest {
 
         rule.onNodeWithTag("home_tool_tasbih").performClick()
         waitFor("tasbih_root")
+        back()
+        waitFor("home_root")
+    }
+
+    @Test
+    fun theBarShowsTheParentOfTheScreenThatIsOpen() {
+        rule.waitForIdle()
+        waitFor("home_root")
+
+        // A tool screen belongs to a tab, so the bar must highlight that tab, not fall back to Home.
+        rule.onNodeWithTag("home_tool_qibla").performClick()
+        waitFor("qibla_root")
+        rule.onNodeWithTag("nav_prayer").assertIsSelected()
+        rule.onNodeWithTag("nav_home").assertIsNotSelected()
+
+        back()
+        waitFor("home_root")
+        rule.onNodeWithTag("nav_home").assertIsSelected()
+
+        // The tasbih belongs to the adhkar tab.
+        rule.onNodeWithTag("home_tool_tasbih").performClick()
+        waitFor("tasbih_root")
+        rule.onNodeWithTag("nav_azkar").assertIsSelected()
+        back()
+        waitFor("home_root")
+    }
+
+    @Test
+    fun licencesOpensFromSettingsAndBackReturnsToSettings() {
+        rule.waitForIdle()
+        waitFor("home_root")
+        rule.onNodeWithTag("home_settings").performClick()
+        waitFor("settings_root")
+        rule.onNodeWithTag("settings_licences").performScrollTo().performClick()
+        waitFor("licences_root")
+        back()
+        waitFor("settings_root")
         back()
         waitFor("home_root")
     }

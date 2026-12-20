@@ -30,6 +30,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -95,6 +97,9 @@ private fun NavSlot(
             .clip(RoundedCornerShape(18.dp))
             .background(if (isSelected) c.navActivePill else c.navFill.copy(alpha = 0f))
             .clickable { onSelect(tab) }
+            // The selected destination is a semantic state, so a test (and a screen reader) can tell
+            // which tab is current instead of guessing from colour.
+            .semantics { this.selected = isSelected }
             .padding(horizontal = 10.dp, vertical = 6.dp)
             .testTag(tab.tag),
         horizontalAlignment = Alignment.CenterHorizontally,
