@@ -43,11 +43,13 @@ Change: when coordinates are missing, cancel the complete bounded scheduling win
 ## Follow-up risks / recommendations
 
 1. Exact-alarm scheduling falls back to inexact alarms when Android 12+ exact-alarm access is unavailable. This is a graceful fallback, but users should be told that delivery may be delayed and offered a clear settings path if exact timing is essential.
-2. CI currently uses mutable action tags (`actions/checkout@v4`, `actions/setup-java@v4`, `actions/upload-artifact@v4`). Consider pinning third-party actions to reviewed full commit SHAs and enabling dependency review.
+2. CI currently uses mutable action tags (`actions/checkout@v4`, `actions/setup-java@v4`, `actions/upload-artifact@v4`). A pin check confirmed all five direct action references use mutable tags. Consider pinning third-party actions to reviewed full commit SHAs and enabling dependency review.
 3. Release APK is uploaded unsigned. A signed production artifact still requires a deliberate signing/release process; do not store signing credentials in source control.
 4. UI tests are Robolectric-based. Add device/emulator smoke coverage for alarm delivery, notification permission, background playback, and API 24/25 runtime compatibility.
 5. Review accessibility semantics and screen-reader labels for icon-only controls, and validate Arabic/English layouts on compact and large screens.
 
 ## Verification status
 
-The latest observed GitHub Actions run (#27) had completed the debug APK build successfully. At audit time, the unsigned release build was still running and the unit-test step had not started. The two fixes in this branch require a fresh CI run before they can be considered verified.
+GitHub Actions run #27 on the unmodified `main` commit completed successfully: debug APK build, unsigned release build, artifact uploads, and `:app:testDebugUnitTest` all passed.
+
+That run does not include the changes on this audit branch. The workflow currently triggers on pushes to `main` and manual dispatch, not pull requests, so this draft PR has no automatic validation run. The branch changes still need a fresh build and test run before merge.
