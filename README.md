@@ -33,6 +33,9 @@ mistaken for this repository's own.
 | `skills/awesome-android-agent-skills/` | [new-silvermoon/awesome-android-agent-skills](https://github.com/new-silvermoon/awesome-android-agent-skills) | Apache 2.0 | 17 |
 | `skills/android-review/` | [liuyi0808/android-review](https://github.com/liuyi0808/android-review) | MIT | 6 |
 | `skills/android-agent-engineering/` | [siifii/android-agent-engineering](https://github.com/siifii/android-agent-engineering) | MIT | 24 |
+| `skills/mobile-design/` | [RubenGlez/mobile-design](https://github.com/RubenGlez/mobile-design) | MIT | 1 |
+| `skills/imagegen/` | [leonxlnx/imagegen-skills](https://github.com/leonxlnx/imagegen-skills) | MIT | 4 (unused, needs an external service) |
+| `skills/ui-ux-pro-max/` | [yuusakuri/agent-skills](https://github.com/yuusakuri/agent-skills) (one skill of 101) | MIT | 1 |
 
 Every entry was read at its own LICENSE before it was copied: MIT, Apache 2.0 and CC BY 4.0 all allow
 redistribution with the notice kept, which is what the `LICENSE` and `ATTRIBUTION.md` files do.
