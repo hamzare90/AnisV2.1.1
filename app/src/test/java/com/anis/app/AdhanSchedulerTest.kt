@@ -52,4 +52,12 @@ class AdhanSchedulerTest {
         val nextDay = Prayer.entries.map { AdhanScheduler.requestCode(date.plusDays(1), it) }
         assertTrue("a different day must not collide", codes.intersect(nextDay.toSet()).isEmpty())
     }
+
+    @Test
+    fun clearingLocationCoversTheCurrentAndPreviousAlarmWindow() {
+        assertEquals(
+            listOf(date.minusDays(2), date.minusDays(1), date, date.plusDays(1), date.plusDays(2)),
+            AdhanScheduler.alarmDatesToClear(date)
+        )
+    }
 }

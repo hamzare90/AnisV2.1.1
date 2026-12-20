@@ -27,9 +27,14 @@ class AdhanScheduler(
 
     suspend fun rescheduleAll() {
         val s = settingsRepo.settings.first()
-        if (s.latitude == null || s.longitude == null) return
-        val now = ZonedDateTime.now()
         val today = LocalDate.now()
+        if (s.latitude == null || s.longitude == null) {
+            // A previously saved location may have had alarms booked. Do not leave those active
+            // after the user clears the location or revokes it from the app's settings.
+            cancelScheduledAlarms(today)
+            return
+        }
+        val now = ZonedDateTime.now()
 
         for (d in 0L..DAYS_AHEAD) {
             val date = today.plusDays(d)
@@ -39,6 +44,13 @@ class AdhanScheduler(
                 val wanted = shouldRing(entry, s.adhanPrayers, now)
                 if (wanted) schedule(code, entry, entry.time.toInstant().toEpochMilli()) else cancel(code)
             }
+        }
+    }
+
+    /** Cancel the bounded window that this scheduler can have booked, including dates just passed. */
+    private fun cancelScheduledAlarms(today: LocalDate) {
+        alarmDatesToClear(today).forEach { date ->
+            Prayer.entries.forEach { prayer -> cancel(requestCode(date, prayer)) }
         }
     }
 
@@ -72,6 +84,10 @@ class AdhanScheduler(
 
         /** Request codes are stable per date and prayer so a re-book replaces the old alarm. */
         fun requestCode(date: LocalDate, prayer: Prayer): Int = (date.toEpochDay() * 10 + prayer.ordinal).toInt()
+
+        /** Dates that can contain an outstanding alarm from the current or previous schedule window. */
+        internal fun alarmDatesToClear(today: LocalDate): List<LocalDate> =
+            (-DAYS_AHEAD..DAYS_AHEAD).map { today.plusDays(it) }
 
         /** The entries that deserve an alarm out of a day's times. */
         fun ringable(times: List<PrayerTimeEntry>, settings: UserSettings, now: ZonedDateTime): List<PrayerTimeEntry> =
