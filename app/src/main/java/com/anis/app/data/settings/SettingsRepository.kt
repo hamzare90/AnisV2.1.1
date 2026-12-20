@@ -21,7 +21,10 @@ data class UserSettings(
     val latitude: Double? = null,
     val longitude: Double? = null,
     val city: String? = null,
-    val method: String = "MUSLIM_WORLD_LEAGUE",
+    /** The estimate the app ships for Morocco, with per-prayer offsets to tune it. */
+    val method: String = com.anis.app.core.PrayerMethods.MOROCCO_ESTIMATE,
+    /** Minutes added to each prayer, keyed by the prayer key. */
+    val prayerOffsets: Map<String, Int> = emptyMap(),
     val hanafi: Boolean = false,
     val adhanPrayers: Set<String> = setOf("fajr", "dhuhr", "asr", "maghrib", "isha"),
     val theme: String = "SYSTEM",
@@ -50,6 +53,7 @@ class SettingsRepository(context: Context) {
         val LON = doublePreferencesKey("lon")
         val CITY = stringPreferencesKey("city")
         val METHOD = stringPreferencesKey("method")
+        val OFFSETS = stringSetPreferencesKey("prayer_offsets")
         val HANAFI = booleanPreferencesKey("hanafi")
         val ADHAN = stringSetPreferencesKey("adhan_prayers")
         val THEME = stringPreferencesKey("theme")
@@ -73,6 +77,11 @@ class SettingsRepository(context: Context) {
             longitude = p[K.LON],
             city = p[K.CITY],
             method = p[K.METHOD] ?: d.method,
+            prayerOffsets = (p[K.OFFSETS] ?: emptySet()).mapNotNull { entry ->
+                val key = entry.substringBefore('=')
+                val minutes = entry.substringAfter('=', "").toIntOrNull() ?: return@mapNotNull null
+                key to minutes
+            }.toMap(),
             hanafi = p[K.HANAFI] ?: d.hanafi,
             adhanPrayers = p[K.ADHAN] ?: d.adhanPrayers,
             theme = p[K.THEME] ?: d.theme,
@@ -108,6 +117,12 @@ class SettingsRepository(context: Context) {
     }
 
     suspend fun setMethod(v: String) = put(K.METHOD, v)
+
+    /** Minutes to add to one prayer, positive or negative; zero removes the entry. */
+    suspend fun setPrayerOffset(prayerKey: String, minutes: Int) = ds.edit { prefs ->
+        val current = (prefs[K.OFFSETS] ?: emptySet()).filterNot { it.substringBefore('=') == prayerKey }.toSet()
+        prefs[K.OFFSETS] = if (minutes == 0) current else current + "$prayerKey=$minutes"
+    }
     suspend fun setHanafi(v: Boolean) = put(K.HANAFI, v)
     suspend fun setAdhanPrayers(v: Set<String>) = put(K.ADHAN, v)
     suspend fun setTheme(v: String) = put(K.THEME, v)

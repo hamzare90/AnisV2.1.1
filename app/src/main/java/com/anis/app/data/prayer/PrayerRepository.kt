@@ -4,6 +4,7 @@ import com.anis.app.core.Prayer
 import com.anis.app.core.PrayerTimeEntry
 import com.anis.app.data.settings.UserSettings
 import com.batoulapps.adhan.CalculationMethod
+import com.batoulapps.adhan.CalculationParameters
 import com.batoulapps.adhan.Coordinates
 import com.batoulapps.adhan.Madhab
 import com.batoulapps.adhan.PrayerTimes
@@ -28,14 +29,21 @@ class PrayerRepository {
         lon: Double,
         method: String,
         hanafi: Boolean,
-        zone: ZoneId = ZoneId.systemDefault()
+        zone: ZoneId = ZoneId.systemDefault(),
+        offsets: Map<String, Int> = emptyMap()
     ): List<PrayerTimeEntry> {
-        val key = "$date|$lat|$lon|$method|$hanafi|$zone"
+        val key = "$date|$lat|$lon|$method|$hanafi|$zone|$offsets"
         cache[key]?.let { return it }
         if (cache.size > 30) cache.clear()
 
-        val params = runCatching { CalculationMethod.valueOf(method).parameters }
-            .getOrDefault(CalculationMethod.MUSLIM_WORLD_LEAGUE.parameters)
+        // The Moroccan estimate is an angle pair, not a library preset: 19 and 17 degrees, the angles
+        // the ministry's tables are built on. Everything else comes from the library's own presets.
+        val params = if (method == com.anis.app.core.PrayerMethods.MOROCCO_ESTIMATE) {
+            CalculationParameters(19.0, 17.0)
+        } else {
+            runCatching { CalculationMethod.valueOf(method).parameters }
+                .getOrDefault(CalculationMethod.MUSLIM_WORLD_LEAGUE.parameters)
+        }
         params.madhab = if (hanafi) Madhab.HANAFI else Madhab.SHAFI
         val pt = PrayerTimes(
             Coordinates(lat, lon),
@@ -43,13 +51,17 @@ class PrayerRepository {
             params
         )
         fun Date.atZone(): ZonedDateTime = ZonedDateTime.ofInstant(toInstant(), zone)
+        // One place applies the user's per-prayer offsets, so the screen and the alarm always agree:
+        // both read these entries.
+        fun entry(prayer: Prayer, at: ZonedDateTime) =
+            PrayerTimeEntry(prayer, at.plusMinutes((offsets[prayer.key] ?: 0).toLong()))
         val list = listOf(
-            PrayerTimeEntry(Prayer.FAJR, pt.fajr.atZone()),
-            PrayerTimeEntry(Prayer.SUNRISE, pt.sunrise.atZone()),
-            PrayerTimeEntry(Prayer.DHUHR, pt.dhuhr.atZone()),
-            PrayerTimeEntry(Prayer.ASR, pt.asr.atZone()),
-            PrayerTimeEntry(Prayer.MAGHRIB, pt.maghrib.atZone()),
-            PrayerTimeEntry(Prayer.ISHA, pt.isha.atZone())
+            entry(Prayer.FAJR, pt.fajr.atZone()),
+            entry(Prayer.SUNRISE, pt.sunrise.atZone()),
+            entry(Prayer.DHUHR, pt.dhuhr.atZone()),
+            entry(Prayer.ASR, pt.asr.atZone()),
+            entry(Prayer.MAGHRIB, pt.maghrib.atZone()),
+            entry(Prayer.ISHA, pt.isha.atZone())
         )
         cache[key] = list
         return list
@@ -63,7 +75,7 @@ class PrayerRepository {
     ): List<PrayerTimeEntry> {
         val lat = s.latitude ?: return emptyList()
         val lon = s.longitude ?: return emptyList()
-        return timesFor(date, lat, lon, s.method, s.hanafi, zone)
+        return timesFor(date, lat, lon, s.method, s.hanafi, zone, s.prayerOffsets)
     }
 
     /** The next prayer, looking into tomorrow once today's Isha has passed. */
