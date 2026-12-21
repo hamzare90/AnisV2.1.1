@@ -37,9 +37,11 @@ android {
             // Renders are written where -Danis.screenshot.dir points; without it the tests only assert.
             all {
                 it.systemProperty("anis.screenshot.dir", System.getProperty("anis.screenshot.dir") ?: "")
-                // The render tests hold a bitmap per screen; 1.2 GB is enough for them and leaves the
-                // build box room for the Gradle JVM beside it (2 GB total here, no swap).
-                it.maxHeapSize = "1200m"
+                // The render tests hold a bitmap per screen. This box has 2 GB and no swap, shared with
+                // the Gradle JVM, so the test JVM gets 900m and a fresh fork every few classes instead
+                // of one long-lived heap: without that the process is killed with SIGKILL mid-run.
+                it.maxHeapSize = "900m"
+                it.forkEvery = 6
             }
         }
     }
