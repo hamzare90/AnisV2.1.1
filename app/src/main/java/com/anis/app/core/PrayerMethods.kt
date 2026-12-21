@@ -15,7 +15,7 @@ object PrayerMethods {
     const val MOROCCO_ESTIMATE = "MOROCCO_ESTIMATE"
 
     private val labels = linkedMapOf(
-        MOROCCO_ESTIMATE to ("تقدير المغرب: زوايا 19°/17°" to "Morocco estimate: 19°/17° angles"),
+        MOROCCO_ESTIMATE to ("تقدير المغرب (19°/17°)" to "Morocco estimate (19°/17°)"),
         "MUSLIM_WORLD_LEAGUE" to ("رابطة العالم الإسلامي" to "Muslim World League"),
         "EGYPTIAN" to ("الهيئة المصرية العامة للمساحة" to "Egyptian General Authority"),
         "KARACHI" to ("جامعة العلوم الإسلامية بكراتشي" to "University of Karachi"),

@@ -3,6 +3,7 @@ package com.anis.app
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -35,6 +36,16 @@ class AnisRenderTest {
             }
         }
         File(dir, name).outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test
+    fun homeWithALocationShowsTheNextPrayer() {
+        val app = rule.activity.application as AnisApp
+        kotlinx.coroutines.runBlocking { app.settings.setLocation(33.5731, -7.5898, "الدار البيضاء") }
+        rule.waitUntil(10_000) {
+            rule.onAllNodesWithTag("home_hero").fetchSemanticsNodes().isNotEmpty()
+        }
+        shot("home-hero-ar.png")
     }
 
     @Test

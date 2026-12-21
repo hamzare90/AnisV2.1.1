@@ -21,14 +21,16 @@ import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Mosque
-import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Spa
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,22 +38,62 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.anis.app.AnisApp
 import com.anis.app.R
 import com.anis.app.audio.PlaybackState
+import com.anis.app.core.Prayer
+import com.anis.app.core.PrayerTimeEntry
+import com.anis.app.core.toClock
+import com.anis.app.data.prayer.PrayerTimes
 import com.anis.app.ui.components.GlassCard
 import com.anis.app.ui.components.SectionTitle
+import com.anis.app.ui.home.HomeUiState
+import com.anis.app.ui.home.HomeViewModel
 import com.anis.app.ui.theme.AnisTheme
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
-import java.util.Locale
+
+/**
+ * Home leads with the prayer that is coming and how long is left, because that is the thing he opens
+ * the app for. Everything else on the screen is one tap below it.
+ */
+@Composable
+fun HomeRoute(
+    app: AnisApp,
+    playback: PlaybackState,
+    dark: Boolean,
+    onToggleTheme: () -> Unit,
+    onOpenListening: () -> Unit,
+    onOpenPrayer: () -> Unit,
+    onOpenAzkar: () -> Unit,
+    onOpenQuran: () -> Unit,
+    onOpenTools: (String) -> Unit,
+    onOpenSettings: () -> Unit
+) {
+    val vm: HomeViewModel = viewModel(factory = HomeViewModel.factory(app))
+    val state by vm.state.collectAsStateWithLifecycle()
+    HomeScreen(
+        state = state,
+        playback = playback,
+        dark = dark,
+        onToggleTheme = onToggleTheme,
+        onOpenListening = onOpenListening,
+        onOpenPrayer = onOpenPrayer,
+        onOpenAzkar = onOpenAzkar,
+        onOpenQuran = onOpenQuran,
+        onOpenTools = onOpenTools,
+        onOpenSettings = onOpenSettings
+    )
+}
 
 @Composable
 fun HomeScreen(
-    app: AnisApp,
+    state: HomeUiState,
     playback: PlaybackState,
     dark: Boolean,
     onToggleTheme: () -> Unit,
@@ -105,30 +147,15 @@ fun HomeScreen(
         // "hijri · gregorian" line reads as one date and the day can be misread.
         Text(hijri, fontSize = 15.sp, color = c.gold)
         Text(today, fontSize = 12.sp, color = c.textSecondary)
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(16.dp))
 
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            listOf(
-                "tasbih" to R.string.tasbih_title,
-                "qibla" to R.string.qibla_title,
-                "hijri" to R.string.hijri_title
-            ).forEach { (route, label) ->
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(c.surfaceElevated)
-                        .clickable { onOpenTools(route) }
-                        .padding(horizontal = 14.dp, vertical = 8.dp)
-                        .testTag("home_tool_$route"),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(stringResource(label), fontSize = 12.sp, color = c.gold)
-                }
-            }
+        NextPrayer(state.times, onOpenPrayer)
+
+        if (state.times.hasLocation && state.times.entries.isNotEmpty()) {
+            Spacer(Modifier.height(12.dp))
+            DayTimes(state.times, onOpenPrayer)
         }
+        Spacer(Modifier.height(20.dp))
 
         // Continue listening
         GlassCard(modifier = Modifier.testTag("home_continue_card")) {
@@ -165,6 +192,31 @@ fun HomeScreen(
             }
         }
         Spacer(Modifier.height(16.dp))
+
+        SectionTitle(stringResource(R.string.home_tools))
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            listOf(
+                "tasbih" to R.string.tasbih_title,
+                "qibla" to R.string.qibla_title,
+                "hijri" to R.string.hijri_title
+            ).forEach { (route, label) ->
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(c.surfaceElevated)
+                        .clickable { onOpenTools(route) }
+                        .padding(horizontal = 14.dp, vertical = 8.dp)
+                        .testTag("home_tool_$route"),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(stringResource(label), fontSize = 12.sp, color = c.gold)
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
 
         SectionTitle(stringResource(R.string.home_services))
         val tiles = listOf(
@@ -206,6 +258,132 @@ fun HomeScreen(
     }
 }
 
+/**
+ * The hero. With a location it is the next prayer, its time and the countdown, all one tap from the
+ * full list; without one it says so and offers the fix instead of showing an empty card.
+ */
+@Composable
+private fun NextPrayer(times: PrayerTimes, onOpenPrayer: () -> Unit) {
+    val c = AnisTheme.colors
+    val arabic = com.anis.app.core.rememberIsArabic()
+    val next = times.next
+    if (!times.hasLocation || next == null) {
+        GlassCard(modifier = Modifier.testTag("home_set_location").clickable(onClick = onOpenPrayer)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier.size(44.dp).clip(CircleShape).background(c.purpleDeep),
+                    contentAlignment = Alignment.Center
+                ) { Icon(Icons.Rounded.MyLocation, contentDescription = null, tint = c.gold) }
+                Spacer(Modifier.size(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        stringResource(R.string.home_set_location_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = c.textPrimary
+                    )
+                    Text(
+                        stringResource(R.string.home_set_location_body),
+                        fontSize = 12.sp,
+                        color = c.textSecondary
+                    )
+                }
+            }
+        }
+        return
+    }
+    GlassCard(modifier = Modifier.testTag("home_hero").clickable(onClick = onOpenPrayer)) {
+        Column {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier.size(44.dp).clip(CircleShape).background(c.purpleDeep),
+                    contentAlignment = Alignment.Center
+                ) { Icon(Icons.Rounded.Mosque, contentDescription = null, tint = c.gold) }
+                Spacer(Modifier.size(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        stringResource(R.string.home_next_prayer),
+                        fontSize = 12.sp,
+                        color = c.textSecondary
+                    )
+                    Row(verticalAlignment = Alignment.Bottom) {
+                        Text(
+                            prayerName(next.prayer, arabic),
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = c.textPrimary
+                        )
+                        if (times.nextIsTomorrow) {
+                            Text(
+                                " · " + stringResource(R.string.prayer_tomorrow),
+                                fontSize = 12.sp,
+                                color = c.textSecondary,
+                                modifier = Modifier.padding(bottom = 4.dp, start = 2.dp)
+                            )
+                        }
+                    }
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(clock(next), style = MaterialTheme.typography.titleLarge, color = c.gold)
+                    Text(
+                        // A countdown, not a clock time: Latin digits so it reads the same as the time
+                        // above it instead of mixing two digit sets in one card.
+                        text = stringResource(R.string.prayer_remaining) + " " + times.remaining.toClock(),
+                        fontSize = 12.sp,
+                        color = c.gold,
+                        modifier = Modifier.testTag("home_hero_countdown")
+                    )
+                }
+            }
+            val city = times.city
+            if (!city.isNullOrBlank()) {
+                Spacer(Modifier.height(8.dp))
+                Text(city, fontSize = 11.sp, color = c.textSecondary, modifier = Modifier.testTag("home_city"))
+            }
+        }
+    }
+}
+
+/** Today's six times in one row, so the shape of the day is readable at a glance. */
+@Composable
+private fun DayTimes(times: PrayerTimes, onOpenPrayer: () -> Unit) {
+    val c = AnisTheme.colors
+    val arabic = com.anis.app.core.rememberIsArabic()
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(c.surface)
+            .clickable(onClick = onOpenPrayer)
+            .padding(vertical = 10.dp, horizontal = 6.dp)
+            .testTag("home_day_row"),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        times.entries.forEach { entry ->
+            val isNext = times.next?.let { it.prayer == entry.prayer && it.time == entry.time } == true
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.testTag("home_day_${entry.prayer.key}")
+            ) {
+                Text(
+                    prayerName(entry.prayer, arabic),
+                    fontSize = 11.sp,
+                    color = if (isNext) c.gold else c.textSecondary,
+                    fontWeight = if (isNext) FontWeight.SemiBold else FontWeight.Normal
+                )
+                Text(
+                    clock(entry),
+                    fontSize = 13.sp,
+                    color = if (isNext) c.gold else c.textPrimary
+                )
+            }
+        }
+    }
+}
+
+private fun prayerName(prayer: Prayer, arabic: Boolean): String = if (arabic) prayer.ar else prayer.en
+
+private fun clock(entry: PrayerTimeEntry): String =
+    entry.time.toLocalTime().format(DateTimeFormatter.ofPattern("HH:mm"))
+
 @Composable
 private fun Tile(
     title: String,
@@ -228,7 +406,7 @@ private fun Tile(
     ) {
         Icon(icon, contentDescription = null, tint = c.gold, modifier = Modifier.size(24.dp))
         Spacer(Modifier.height(8.dp))
-        Text(title, style = MaterialTheme.typography.titleMedium, color = if (highlighted) c.textPrimary else c.textPrimary, maxLines = 1)
-        Text(subtitle, fontSize = 11.sp, color = if (highlighted) c.textSecondary else c.textSecondary, maxLines = 1)
+        Text(title, style = MaterialTheme.typography.titleMedium, color = c.textPrimary, maxLines = 1)
+        Text(subtitle, fontSize = 11.sp, color = c.textSecondary, maxLines = 1)
     }
 }

@@ -147,4 +147,18 @@
     <string name="licences_title">المصادر والتراخيص</string>
     <string name="licences_intro">كل مصدر يستخدمه التطبيق، برخصته ورابطه. نصوص الرخص نفسها محفوظة داخل التطبيق.</string>
     <string name="settings_open_licences">عرض المصادر والتراخيص</string>
+    <!-- Build 1: the next-prayer hero on Home, the method and offsets on Prayer, the exact-alarm grant. -->
+    <string name="home_set_location_title">حدّد موقعك لعرض المواقيت</string>
+    <string name="home_set_location_body">المواقيت تُحسب على جهازك من إحداثياتك.</string>
+    <string name="prayer_location_title">الموقع الحالي</string>
+    <string name="prayer_change_location">تغيير الموقع</string>
+    <string name="prayer_location_close">إغلاق</string>
+    <string name="prayer_method_title">طريقة الحساب</string>
+    <string name="prayer_estimate_note">تقدير من زوايا 19°/17° كما تُبنى عليها جداول وزارة الأوقاف، لا نسخة من جداولها. قارنه بتقويم حيّك وعدّل الدقائق أدناه.</string>
+    <string name="prayer_offsets_title">تعديل دقائق كل صلاة</string>
+    <string name="prayer_offsets_note">الدقائق تُضاف إلى المواقيت المحسوبة، وتتبعها تنبيهات الأذان.</string>
+    <string name="prayer_offset_reset">تصفير</string>
+    <string name="prayer_alarm_title">الأذان في وقته بالضبط</string>
+    <string name="prayer_alarm_body">يحتاج أندرويد إذن «التنبيهات الدقيقة»، وإلا فقد يتأخر الأذان بضع دقائق.</string>
+    <string name="prayer_alarm_grant">امنح الإذن</string>
 </resources>

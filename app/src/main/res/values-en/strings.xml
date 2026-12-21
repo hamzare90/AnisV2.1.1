@@ -147,4 +147,18 @@
     <string name="licences_title">Sources and licences</string>
     <string name="licences_intro">Every source this app uses, with its licence and a link. The licence texts themselves are shipped inside the app.</string>
     <string name="settings_open_licences">Open sources and licences</string>
+    <!-- Build 1: the next-prayer hero on Home, the method and offsets on Prayer, the exact-alarm grant. -->
+    <string name="home_set_location_title">Set your location for prayer times</string>
+    <string name="home_set_location_body">Times are calculated on your phone from your coordinates.</string>
+    <string name="prayer_location_title">Current location</string>
+    <string name="prayer_change_location">Change location</string>
+    <string name="prayer_location_close">Close</string>
+    <string name="prayer_method_title">Calculation method</string>
+    <string name="prayer_estimate_note">An estimate from the 19°/17° angles the Ministry of Habous tables are built on, not a copy of those tables. Compare it with your local mosque and tune the minutes below.</string>
+    <string name="prayer_offsets_title">Minutes per prayer</string>
+    <string name="prayer_offsets_note">Minutes are added to the calculated times, and the adhan alarms follow.</string>
+    <string name="prayer_offset_reset">Reset</string>
+    <string name="prayer_alarm_title">Adhan at the exact minute</string>
+    <string name="prayer_alarm_body">Android needs the exact-alarm permission, or the adhan may arrive a few minutes late.</string>
+    <string name="prayer_alarm_grant">Grant it</string>
 </resources>

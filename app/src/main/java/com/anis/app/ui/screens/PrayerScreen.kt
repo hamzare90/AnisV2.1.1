@@ -6,6 +6,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,8 +24,11 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.Mosque
 import androidx.compose.material.icons.rounded.MyLocation
+import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,12 +37,9 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,88 +53,85 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.anis.app.AnisApp
 import com.anis.app.R
+import com.anis.app.alarm.ExactAlarm
+import com.anis.app.core.Prayer
 import com.anis.app.core.PrayerMethods
 import com.anis.app.core.PrayerTimeEntry
+import com.anis.app.core.toArabicDigits
 import com.anis.app.core.toClock
 import com.anis.app.data.prayer.PlaceResult
-import com.anis.app.data.settings.UserSettings
+import com.anis.app.data.prayer.PrayerTimes
 import com.anis.app.ui.components.GlassCard
 import com.anis.app.ui.components.SectionTitle
+import com.anis.app.ui.prayer.PrayerUiState
+import com.anis.app.ui.prayer.PrayerViewModel
 import com.anis.app.ui.theme.AnisTheme
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import java.time.Duration
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 
 /**
  * Prayer times for the saved location, calculated on the device. With no location saved the screen
- * offers the two ways to set one: the phone's own fix, or a city search.
+ * offers the two ways to set one, and with one saved the same card changes it: the location is never
+ * locked away behind a first-run step.
  */
 @Composable
-fun PrayerScreen(app: AnisApp) {
+fun PrayerRoute(app: AnisApp) {
+    val vm: PrayerViewModel = viewModel(factory = PrayerViewModel.factory(app))
+    val state by vm.state.collectAsStateWithLifecycle()
+    PrayerScreen(
+        state = state,
+        onMethod = vm::setMethod,
+        onShiftOffset = vm::shiftOffset,
+        onResetOffset = { prayer -> vm.setOffset(prayer, 0) },
+        onQueryChange = vm::onQueryChange,
+        onSearch = vm::search,
+        onSavePlace = vm::savePlace,
+        onDetect = vm::detectLocation,
+        onRefreshAlarm = vm::refreshExactAlarm
+    )
+}
+
+@Composable
+fun PrayerScreen(
+    state: PrayerUiState,
+    onMethod: (String) -> Unit,
+    onShiftOffset: (Prayer, Int) -> Unit,
+    onResetOffset: (Prayer) -> Unit,
+    onQueryChange: (String) -> Unit,
+    onSearch: () -> Unit,
+    onSavePlace: (PlaceResult) -> Unit,
+    onDetect: () -> Unit,
+    onRefreshAlarm: () -> Unit
+) {
     val c = AnisTheme.colors
     val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val settings by app.settings.settings.collectAsState(initial = UserSettings())
-
-    var now by remember { mutableStateOf(ZonedDateTime.now()) }
-    var busy by remember { mutableStateOf(false) }
-    var failed by remember { mutableStateOf(false) }
-    var query by remember { mutableStateOf("") }
-    var results by remember { mutableStateOf<List<PlaceResult>>(emptyList()) }
-    var searching by remember { mutableStateOf(false) }
-
-    LaunchedEffect(Unit) {
-        while (true) {
-            now = ZonedDateTime.now()
-            delay(1000)
-        }
-    }
-
     val arabic = com.anis.app.core.rememberIsArabic()
-    val hasLocation = settings.latitude != null && settings.longitude != null
-    val times = remember(
-        settings.latitude, settings.longitude, settings.method, settings.hanafi, now.toLocalDate()
-    ) { app.prayerRepo.forSettings(settings, now.toLocalDate(), now.zone) }
-    val next = remember(times, now.toLocalDate()) {
-        times.firstOrNull { it.time.isAfter(now) } ?: app.prayerRepo.next(settings, now)
-    }
+    val times = state.times
+    var editingLocation by remember { mutableStateOf(false) }
 
-    val detect: () -> Unit = {
-        busy = true
-        failed = false
-        scope.launch {
-            val ok = app.locationUseCase.detectAndSave()
-            busy = false
-            if (!ok) failed = true
-        }
-    }
+    // The system screen for the exact-alarm grant; the state is re-read when it comes back, so the
+    // card disappears the moment the grant lands instead of waiting for a restart.
+    val alarmLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { onRefreshAlarm() }
+
     val permission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) { grants -> if (grants.values.any { it }) detect() else failed = true }
+    ) { grants -> if (grants.values.any { it }) onDetect() }
 
     val useDeviceLocation: () -> Unit = {
         val granted = ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_FINE_LOCATION) ==
             PackageManager.PERMISSION_GRANTED ||
             ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_COARSE_LOCATION) ==
-            PackageManager.PERMISSION_GRANTED
-        if (granted) detect()
+                PackageManager.PERMISSION_GRANTED
+        if (granted) onDetect()
         else permission.launch(
             arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
         )
-    }
-
-    val runSearch: () -> Unit = {
-        if (query.isNotBlank()) {
-            searching = true
-            scope.launch {
-                results = app.locationUseCase.searchPlaces(query.trim())
-                searching = false
-            }
-        }
     }
 
     Column(
@@ -149,7 +147,7 @@ fun PrayerScreen(app: AnisApp) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(stringResource(R.string.prayer_title), style = MaterialTheme.typography.headlineMedium, color = c.gold)
                 Text(
-                    text = settings.city ?: stringResource(R.string.prayer_no_city),
+                    text = times.city ?: stringResource(R.string.prayer_no_city),
                     fontSize = 12.sp,
                     color = c.textSecondary,
                     modifier = Modifier.testTag("prayer_city")
@@ -163,140 +161,384 @@ fun PrayerScreen(app: AnisApp) {
         }
         Spacer(Modifier.height(16.dp))
 
-        if (hasLocation && next != null) {
-            GlassCard(modifier = Modifier.testTag("prayer_hero")) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(
-                        modifier = Modifier.size(56.dp).clip(CircleShape).background(c.purpleDeep),
-                        contentAlignment = Alignment.Center
-                    ) { Icon(Icons.Rounded.Mosque, contentDescription = null, tint = c.gold) }
-                    Spacer(Modifier.height(8.dp))
-                    Text(stringResource(R.string.prayer_next), fontSize = 12.sp, color = c.textSecondary)
-                    Text(
-                        text = localizedName(next.prayer) +
-                            if (next.time.toLocalDate() != now.toLocalDate()) {
-                                " · " + stringResource(R.string.prayer_tomorrow)
-                            } else "",
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = c.textPrimary
-                    )
-                    Text(
-                        text = formatTime(next.time),
-                        style = MaterialTheme.typography.titleLarge,
-                        color = c.gold
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = stringResource(R.string.prayer_remaining) + " " +
-                            Duration.between(now, next.time).toClock(),
-                        fontSize = 13.sp,
-                        color = c.gold,
-                        modifier = Modifier.testTag("prayer_countdown")
-                    )
-                }
+        if (state.loading) {
+            Text(stringResource(R.string.prayer_loading), fontSize = 12.sp, color = c.textSecondary)
+        } else {
+            if (times.hasLocation && times.next != null) {
+                NextPrayerCard(times)
+                Spacer(Modifier.height(16.dp))
+                SectionTitle(stringResource(R.string.prayer_today))
+                times.entries.forEach { entry -> PrayerRow(entry = entry, next = times.next, now = times.now) }
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = stringResource(R.string.prayer_method, PrayerMethods.label(times.method, arabic)),
+                    fontSize = 11.sp,
+                    color = c.textSecondary,
+                    modifier = Modifier.testTag("prayer_method_label")
+                )
+                Spacer(Modifier.height(16.dp))
             }
-            Spacer(Modifier.height(16.dp))
-            SectionTitle(stringResource(R.string.prayer_today))
-            times.forEach { entry -> PrayerRow(entry = entry, now = now, next = next) }
-            Spacer(Modifier.height(12.dp))
-            Text(
-                text = stringResource(R.string.prayer_method, PrayerMethods.label(settings.method, arabic)),
-                fontSize = 11.sp,
-                color = c.textSecondary
+
+            if (!state.exactAlarmAllowed) {
+                AlarmCard(onGrant = { alarmLauncher.launch(ExactAlarm.requestIntent(ctx)) })
+                Spacer(Modifier.height(16.dp))
+            }
+
+            LocationCard(
+                times = times,
+                state = state,
+                editing = editingLocation || !times.hasLocation,
+                onToggleEdit = { editingLocation = !editingLocation },
+                onDetect = useDeviceLocation,
+                onQueryChange = onQueryChange,
+                onSearch = onSearch,
+                onSavePlace = onSavePlace
             )
-
-        }
-
-        if (!hasLocation) {
-            GlassCard(modifier = Modifier.testTag("prayer_set_location")) {
-                Column {
-                    Text(stringResource(R.string.prayer_set_location_title), style = MaterialTheme.typography.titleMedium, color = c.textPrimary)
-                    Spacer(Modifier.height(4.dp))
-                    Text(stringResource(R.string.prayer_set_location_body), fontSize = 12.sp, color = c.textSecondary)
-                    Spacer(Modifier.height(12.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(18.dp))
-                                .background(c.purpleDeep)
-                                .padding(horizontal = 14.dp, vertical = 10.dp)
-                                .clickable(onClick = useDeviceLocation)
-                                .testTag("prayer_detect"),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Rounded.MyLocation, contentDescription = null, tint = c.gold, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.size(6.dp))
-                                Text(
-                                    text = if (busy) stringResource(R.string.prayer_locating) else stringResource(R.string.prayer_detect),
-                                    fontSize = 13.sp,
-                                    color = c.textPrimary
-                                )
-                            }
-                        }
-                    }
-                    if (failed) {
-                        Spacer(Modifier.height(8.dp))
-                        Text(stringResource(R.string.prayer_location_failed), fontSize = 12.sp, color = MaterialTheme.colorScheme.error)
-                    }
-                }
-            }
             Spacer(Modifier.height(16.dp))
-            GlassCard {
-                Column {
-                    OutlinedTextField(
-                        value = query,
-                        onValueChange = { query = it },
-                        label = { Text(stringResource(R.string.prayer_search_hint)) },
-                        singleLine = true,
-                        trailingIcon = {
-                            Icon(Icons.Rounded.Search, contentDescription = null, tint = c.gold)
-                        },
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                        keyboardActions = KeyboardActions(onSearch = { runSearch() }),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = c.gold,
-                            unfocusedBorderColor = c.surfaceElevated,
-                            focusedTextColor = c.textPrimary,
-                            unfocusedTextColor = c.textPrimary,
-                            focusedLabelColor = c.gold,
-                            unfocusedLabelColor = c.textSecondary,
-                            cursorColor = c.gold
-                        ),
-                        modifier = Modifier.fillMaxWidth().testTag("prayer_search_field")
-                    )
-                    if (searching) {
-                        Spacer(Modifier.height(8.dp))
-                        Text(stringResource(R.string.prayer_searching), fontSize = 12.sp, color = c.textSecondary)
-                    }
-                    if (!searching && results.isEmpty() && query.isNotBlank()) {
-                        Spacer(Modifier.height(8.dp))
-                        Text(stringResource(R.string.prayer_no_results), fontSize = 12.sp, color = c.textSecondary)
-                    }
-                    results.forEach { place ->
-                        TextButton(
-                            onClick = {
-                                scope.launch {
-                                    app.locationUseCase.saveManual(place)
-                                    results = emptyList()
-                                    query = ""
-                                }
-                            },
-                            modifier = Modifier.testTag("prayer_place")
-                        ) { Text(place.name, color = c.textPrimary) }
-                    }
-                }
-            }
+
+            MethodSection(method = times.method, arabic = arabic, onMethod = onMethod)
+            Spacer(Modifier.height(16.dp))
+
+            OffsetSection(times = times, arabic = arabic, onShift = onShiftOffset, onReset = onResetOffset)
         }
         Spacer(Modifier.height(24.dp))
     }
 }
 
 @Composable
-private fun PrayerRow(entry: PrayerTimeEntry, now: ZonedDateTime, next: PrayerTimeEntry?) {
+private fun NextPrayerCard(times: PrayerTimes) {
     val c = AnisTheme.colors
-    val isNext = entry.prayer == next?.prayer && entry.time == next.time
-    val passed = !entry.time.isAfter(now)
+    val arabic = com.anis.app.core.rememberIsArabic()
+    val next = times.next ?: return
+    GlassCard(modifier = Modifier.testTag("prayer_hero")) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(
+                modifier = Modifier.size(56.dp).clip(CircleShape).background(c.purpleDeep),
+                contentAlignment = Alignment.Center
+            ) { Icon(Icons.Rounded.Mosque, contentDescription = null, tint = c.gold) }
+            Spacer(Modifier.height(8.dp))
+            Text(stringResource(R.string.prayer_next), fontSize = 12.sp, color = c.textSecondary)
+            Text(
+                text = prayerName(next.prayer, arabic) +
+                    if (times.nextIsTomorrow) " · " + stringResource(R.string.prayer_tomorrow) else "",
+                style = MaterialTheme.typography.headlineMedium,
+                color = c.textPrimary
+            )
+            Text(
+                text = formatTime(next),
+                style = MaterialTheme.typography.titleLarge,
+                color = c.gold
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = stringResource(R.string.prayer_remaining) + " " + times.remaining.toClock(),
+                fontSize = 13.sp,
+                color = c.gold,
+                modifier = Modifier.testTag("prayer_countdown")
+            )
+        }
+    }
+}
+
+/**
+ * The exact-alarm grant. Without it the adhan still rings, but Android may fire it a few minutes off,
+ * so the card explains that rather than just asking for a permission.
+ */
+@Composable
+private fun AlarmCard(onGrant: () -> Unit) {
+    val c = AnisTheme.colors
+    GlassCard(modifier = Modifier.testTag("prayer_alarm_card")) {
+        Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier.size(40.dp).clip(CircleShape).background(c.purpleDeep),
+                contentAlignment = Alignment.Center
+            ) { Icon(Icons.Rounded.Alarm, contentDescription = null, tint = c.gold, modifier = Modifier.size(20.dp)) }
+            Spacer(Modifier.size(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.prayer_alarm_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = c.textPrimary
+                )
+                Text(
+                    stringResource(R.string.prayer_alarm_body),
+                    fontSize = 12.sp,
+                    color = c.textSecondary
+                )
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Box(
+            modifier = Modifier
+                .clip(RoundedCornerShape(16.dp))
+                .background(c.purpleDeep)
+                .clickable(onClick = onGrant)
+                .padding(horizontal = 14.dp, vertical = 8.dp)
+                .testTag("prayer_alarm_grant"),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(stringResource(R.string.prayer_alarm_grant), fontSize = 13.sp, color = c.gold)
+        }
+        }
+    }
+}
+
+@Composable
+private fun LocationCard(
+    times: PrayerTimes,
+    state: PrayerUiState,
+    editing: Boolean,
+    onToggleEdit: () -> Unit,
+    onDetect: () -> Unit,
+    onQueryChange: (String) -> Unit,
+    onSearch: () -> Unit,
+    onSavePlace: (PlaceResult) -> Unit
+) {
+    val c = AnisTheme.colors
+    GlassCard(modifier = Modifier.testTag("prayer_set_location")) {
+        Column {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = if (times.hasLocation) stringResource(R.string.prayer_location_title)
+                        else stringResource(R.string.prayer_set_location_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = c.textPrimary
+                    )
+                    Text(
+                        text = times.city ?: stringResource(R.string.prayer_set_location_body),
+                        fontSize = 12.sp,
+                        color = c.textSecondary,
+                        modifier = Modifier.testTag("prayer_location_value")
+                    )
+                }
+                if (times.hasLocation) {
+                    TextButton(onClick = onToggleEdit, modifier = Modifier.testTag("prayer_change_location")) {
+                        Text(
+                            stringResource(if (editing) R.string.prayer_location_close else R.string.prayer_change_location),
+                            color = c.gold,
+                            fontSize = 12.sp
+                        )
+                    }
+                }
+            }
+            if (editing) {
+                Spacer(Modifier.height(10.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(c.purpleDeep)
+                            .padding(horizontal = 14.dp, vertical = 10.dp)
+                            .clickable(onClick = onDetect)
+                            .testTag("prayer_detect"),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Rounded.MyLocation, contentDescription = null, tint = c.gold, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.size(6.dp))
+                            Text(
+                                text = if (state.locating) stringResource(R.string.prayer_locating)
+                                else stringResource(R.string.prayer_detect),
+                                fontSize = 13.sp,
+                                color = c.textPrimary
+                            )
+                        }
+                    }
+                }
+                if (state.locationFailed) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        stringResource(R.string.prayer_location_failed),
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.testTag("prayer_location_failed")
+                    )
+                }
+                Spacer(Modifier.height(10.dp))
+                OutlinedTextField(
+                    value = state.query,
+                    onValueChange = onQueryChange,
+                    label = { Text(stringResource(R.string.prayer_search_hint)) },
+                    singleLine = true,
+                    trailingIcon = {
+                        Icon(
+                            Icons.Rounded.Search,
+                            contentDescription = null,
+                            tint = c.gold,
+                            modifier = Modifier.clickable(onClick = onSearch).testTag("prayer_search_button")
+                        )
+                    },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { onSearch() }),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = c.gold,
+                        unfocusedBorderColor = c.surfaceElevated,
+                        focusedTextColor = c.textPrimary,
+                        unfocusedTextColor = c.textPrimary,
+                        focusedLabelColor = c.gold,
+                        unfocusedLabelColor = c.textSecondary,
+                        cursorColor = c.gold
+                    ),
+                    modifier = Modifier.fillMaxWidth().testTag("prayer_search_field")
+                )
+                if (state.searching) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(stringResource(R.string.prayer_searching), fontSize = 12.sp, color = c.textSecondary)
+                }
+                if (!state.searching && state.results.isEmpty() && state.query.isNotBlank()) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(stringResource(R.string.prayer_no_results), fontSize = 12.sp, color = c.textSecondary)
+                }
+                state.results.forEach { place ->
+                    TextButton(
+                        onClick = { onSavePlace(place) },
+                        modifier = Modifier.testTag("prayer_place")
+                    ) { Text(place.name, color = c.textPrimary) }
+                }
+            }
+        }
+    }
+}
+
+/** The method, as chips: the estimate first, because that is what a Moroccan user wants by default. */
+@Composable
+private fun MethodSection(method: String, arabic: Boolean, onMethod: (String) -> Unit) {
+    val c = AnisTheme.colors
+    SectionTitle(stringResource(R.string.prayer_method_title))
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .testTag("prayer_methods"),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        PrayerMethods.keys.forEach { key ->
+            val chosen = key == method
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(if (chosen) c.purpleDeep else c.surfaceElevated)
+                    .clickable { onMethod(key) }
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                    .testTag("prayer_method_chip_$key"),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = PrayerMethods.label(key, arabic),
+                    fontSize = 12.sp,
+                    color = if (chosen) c.gold else c.textSecondary,
+                    fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal
+                )
+            }
+        }
+    }
+    Spacer(Modifier.height(6.dp))
+    Text(
+        text = stringResource(R.string.prayer_estimate_note),
+        fontSize = 11.sp,
+        color = c.textSecondary,
+        modifier = Modifier.padding(horizontal = 4.dp).testTag("prayer_estimate_note")
+    )
+}
+
+/**
+ * Per-prayer offsets in minutes. This is how the estimate becomes his own timetable: he compares a
+ * prayer with his local mosque and moves it by a minute or two, and the alarms follow.
+ */
+@Composable
+private fun OffsetSection(
+    times: PrayerTimes,
+    arabic: Boolean,
+    onShift: (Prayer, Int) -> Unit,
+    onReset: (Prayer) -> Unit
+) {
+    val c = AnisTheme.colors
+    SectionTitle(stringResource(R.string.prayer_offsets_title))
+    GlassCard(modifier = Modifier.testTag("prayer_offsets")) {
+        Column {
+            Prayer.withAdhan.forEach { prayer ->
+                val minutes = times.offsets[prayer.key] ?: 0
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp)
+                        .testTag("prayer_offset_row_${prayer.key}"),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        prayerName(prayer, arabic),
+                        color = if (minutes == 0) c.textPrimary else c.gold,
+                        modifier = Modifier.weight(1f)
+                    )
+                    StepButton(
+                        icon = Icons.Rounded.Remove,
+                        tag = "prayer_offset_minus_${prayer.key}",
+                        onClick = { onShift(prayer, -1) }
+                    )
+                    Text(
+                        text = offsetLabel(minutes, arabic),
+                        fontSize = 13.sp,
+                        color = if (minutes == 0) c.textSecondary else c.gold,
+                        modifier = Modifier
+                            .padding(horizontal = 10.dp)
+                            .testTag("prayer_offset_value_${prayer.key}")
+                    )
+                    StepButton(
+                        icon = Icons.Rounded.Add,
+                        tag = "prayer_offset_plus_${prayer.key}",
+                        onClick = { onShift(prayer, 1) }
+                    )
+                    if (minutes != 0) {
+                        TextButton(
+                            onClick = { onReset(prayer) },
+                            modifier = Modifier.testTag("prayer_offset_reset_${prayer.key}")
+                        ) { Text(stringResource(R.string.prayer_offset_reset), color = c.textSecondary, fontSize = 11.sp) }
+                    }
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = stringResource(R.string.prayer_offsets_note),
+                fontSize = 11.sp,
+                color = c.textSecondary
+            )
+        }
+    }
+}
+
+@Composable
+private fun StepButton(icon: androidx.compose.ui.graphics.vector.ImageVector, tag: String, onClick: () -> Unit) {
+    val c = AnisTheme.colors
+    Box(
+        modifier = Modifier
+            .size(30.dp)
+            .clip(CircleShape)
+            .background(c.surfaceElevated)
+            .clickable(onClick = onClick)
+            .testTag(tag),
+        contentAlignment = Alignment.Center
+    ) { Icon(icon, contentDescription = null, tint = c.gold, modifier = Modifier.size(16.dp)) }
+}
+
+/** "+3 د" in Arabic, "+3 min" in English; zero shows as a bare zero so an untouched row reads clean. */
+private fun offsetLabel(minutes: Int, arabic: Boolean): String {
+    val digits = if (arabic) minutes.toString().toArabicDigits() else minutes.toString()
+    val unit = if (arabic) "د" else "min"
+    return if (minutes == 0) digits else {
+        val signed = if (minutes > 0) "+$digits" else "−${digits.removePrefix("-")}"
+        "$signed $unit"
+    }
+}
+
+@Composable
+private fun PrayerRow(entry: PrayerTimeEntry, next: PrayerTimeEntry?, now: ZonedDateTime?) {
+    val c = AnisTheme.colors
+    val arabic = com.anis.app.core.rememberIsArabic()
+    val isNext = next != null && entry.prayer == next.prayer && entry.time == next.time
+    // Read from the state's instant, not the wall clock: the row must agree with the countdown above it.
+    val passed = now != null && !entry.time.isAfter(now)
     val tint = when {
         isNext -> c.gold
         passed -> c.textSecondary
@@ -314,19 +556,19 @@ private fun PrayerRow(entry: PrayerTimeEntry, now: ZonedDateTime, next: PrayerTi
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Text(
-            text = localizedName(entry.prayer),
+            text = prayerName(entry.prayer, arabic),
             color = tint,
             fontWeight = if (isNext) FontWeight.SemiBold else FontWeight.Normal
         )
-        Text(text = formatTime(entry.time), color = tint)
+        Text(
+            text = formatTime(entry),
+            color = tint,
+            modifier = Modifier.testTag("prayer_time_${entry.prayer.key}")
+        )
     }
 }
 
-@Composable
-private fun localizedName(prayer: com.anis.app.core.Prayer): String {
-    val ar = com.anis.app.core.rememberIsArabic()
-    return if (ar) prayer.ar else prayer.en
-}
+private fun prayerName(prayer: Prayer, arabic: Boolean): String = if (arabic) prayer.ar else prayer.en
 
-private fun formatTime(time: ZonedDateTime): String =
-    time.toLocalTime().format(DateTimeFormatter.ofPattern("HH:mm"))
+private fun formatTime(time: PrayerTimeEntry): String =
+    time.time.toLocalTime().format(DateTimeFormatter.ofPattern("HH:mm"))

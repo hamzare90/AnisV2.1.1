@@ -12,6 +12,7 @@ import com.batoulapps.adhan.data.DateComponents
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import java.time.temporal.ChronoUnit
 import java.util.Date
 import java.util.concurrent.ConcurrentHashMap
 
@@ -53,8 +54,15 @@ class PrayerRepository {
         fun Date.atZone(): ZonedDateTime = ZonedDateTime.ofInstant(toInstant(), zone)
         // One place applies the user's per-prayer offsets, so the screen and the alarm always agree:
         // both read these entries.
+        // Truncated to the second: the library's conversion to a Date leaves a millisecond or two of
+        // noise on the same input, and two independently computed lists then disagree on equality,
+        // which is how a row decides whether it is the next prayer. A prayer time has no use for
+        // milliseconds, so they are dropped here and every caller sees the same instant.
         fun entry(prayer: Prayer, at: ZonedDateTime) =
-            PrayerTimeEntry(prayer, at.plusMinutes((offsets[prayer.key] ?: 0).toLong()))
+            PrayerTimeEntry(
+                prayer,
+                at.plusMinutes((offsets[prayer.key] ?: 0).toLong()).truncatedTo(ChronoUnit.SECONDS)
+            )
         val list = listOf(
             entry(Prayer.FAJR, pt.fajr.atZone()),
             entry(Prayer.SUNRISE, pt.sunrise.atZone()),

@@ -31,12 +31,11 @@ import com.anis.app.audio.PlayerHolder
 import com.anis.app.ui.components.AnisBottomBar
 import com.anis.app.ui.components.AnisTab
 import com.anis.app.ui.screens.AzkarScreen
-import com.anis.app.ui.screens.HomeScreen
+import com.anis.app.ui.screens.HomeRoute
 import com.anis.app.ui.screens.LibraryScreen
 import com.anis.app.ui.screens.ListeningScreen
-import com.anis.app.ui.screens.PrayerScreen
+import com.anis.app.ui.screens.PrayerRoute
 import com.anis.app.ui.theme.AnisTheme
-import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -128,14 +127,8 @@ private fun AnisRoot(
     onBack: () -> Unit,
     canGoBack: Boolean
 ) {
+    // The player publishes its own state; nothing here polls it.
     val playback by PlayerHolder.state.collectAsState()
-    // The controller is polled while the app is on screen; the service keeps playing regardless.
-    LaunchedEffect(Unit) {
-        while (true) {
-            PlayerHolder.refresh()
-            delay(500)
-        }
-    }
     // Predictive back: the system asks before it finishes the activity, and every push answers it.
     BackHandler(enabled = canGoBack) { onBack() }
 
@@ -184,7 +177,7 @@ private fun AnisRoot(
                     onBack = onBack
                 )
                 is Dest.Tab -> when (here.tab) {
-                    AnisTab.HOME -> HomeScreen(
+                    AnisTab.HOME -> HomeRoute(
                     app = app,
                     playback = playback,
                     dark = dark,
@@ -205,7 +198,7 @@ private fun AnisRoot(
                         onOpenListening = { onTab(AnisTab.LISTEN) },
                         onOpenSurah = { s -> onPush(Dest.Reader(s)) }
                     )
-                    AnisTab.PRAYER -> PrayerScreen(app = app)
+                    AnisTab.PRAYER -> PrayerRoute(app = app)
                     AnisTab.AZKAR -> AzkarScreen(app)
                 }
             }
