@@ -156,14 +156,26 @@ fun HijriScreen(app: AnisApp, onBack: () -> Unit) {
                                 .clip(CircleShape)
                                 // Every day gets a surface, not only today: over the patterned ground a
                                 // bare number reads as noise rather than as a cell of a grid.
-                                .background(if (isToday) c.purpleDeep else c.surface.copy(alpha = if (c.isDark) 0.60f else 0.92f))
+                                .background(
+                                    when {
+                                        // Today is the strongest cell in both themes: the deep gold
+                                        // accent in light mode, the purple disc in dark.
+                                        isToday && !c.isDark -> c.gold
+                                        isToday -> c.purpleDeep
+                                        else -> c.surface.copy(alpha = if (c.isDark) 0.60f else 0.92f)
+                                    }
+                                )
                                 .testTag("hijri_day_$thisDay"),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 text = if (arabic) thisDay.toArabicDigits() else "$thisDay",
                                 fontSize = 13.sp,
-                                color = if (isToday) c.gold else c.textPrimary,
+                                color = when {
+                                    isToday && !c.isDark -> c.background
+                                    isToday -> c.gold
+                                    else -> c.textPrimary
+                                },
                                 fontWeight = if (isToday) FontWeight.SemiBold else FontWeight.Normal
                             )
                         }

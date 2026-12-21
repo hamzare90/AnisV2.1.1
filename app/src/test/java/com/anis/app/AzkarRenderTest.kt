@@ -57,7 +57,9 @@ class AzkarRenderTest {
         val text = rule.onNodeWithTag("azkar_count_2", useUnmergedTree = true).fetchSemanticsNode().config
             .getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)
             ?.joinToString { it.text }
-        org.junit.Assert.assertEquals("two taps should count two of three", "٢ / ٣", text)
+        // Latin digits: Arabic-Indic zero is a single dot, so an untouched counter read as "٠ / ٠"
+        // and looked empty. The counter is LTR so the order is count-then-target in both locales.
+        org.junit.Assert.assertEquals("two taps should count two of three", "2 / 3", text)
         val persisted = kotlinx.coroutines.runBlocking { app.settings.adhkarCounts(today) }
         org.junit.Assert.assertEquals("card 2 should be saved as 2", 2, persisted[2])
         shot("azkar-ar.png")

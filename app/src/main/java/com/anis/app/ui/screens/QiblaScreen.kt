@@ -32,6 +32,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.nativeCanvas
@@ -121,10 +123,10 @@ fun QiblaScreen(app: AnisApp, onBack: () -> Unit) {
             Canvas(modifier = Modifier.size(320.dp).testTag("qibla_dial")) {
                 val radius = size.minDimension / 2f
                 val centre = Offset(size.width / 2f, size.height / 2f)
-                val ring = Color(0xFF2A2A45)
+                val ring = c.hairline
                 drawCircle(color = ring, radius = radius, center = centre, style = Stroke(width = 4f))
                 drawCircle(
-                    color = Color(0xFF1B1B2E),
+                    color = c.surfaceElevated,
                     radius = radius - 26f,
                     center = centre,
                     style = Stroke(width = 2f)
@@ -132,7 +134,7 @@ fun QiblaScreen(app: AnisApp, onBack: () -> Unit) {
                 rotate(degrees = -(heading ?: 0f), pivot = centre) {
                     // Cardinal labels turn with the ring, so north is where north is.
                     val paint = android.graphics.Paint().apply {
-                        color = 0xFF9AA0B4.toInt()
+                        color = c.textSecondary.toArgb()
                         textSize = 34f
                         textAlign = android.graphics.Paint.Align.CENTER
                         isAntiAlias = true
@@ -154,7 +156,25 @@ fun QiblaScreen(app: AnisApp, onBack: () -> Unit) {
                         color = Color(0xFFD9B45B),
                         start = centre,
                         end = marker,
-                        strokeWidth = 5f
+                        strokeWidth = 7f
+                    )
+                    // A solid head: the needle is the one thing on this screen that carries meaning.
+                    val dx = marker.x - centre.x
+                    val dy = marker.y - centre.y
+                    val len = kotlin.math.hypot(dx, dy).coerceAtLeast(0.001f)
+                    val ux = dx / len
+                    val uy = dy / len
+                    val tip = Offset(marker.x + ux * 12f, marker.y + uy * 12f)
+                    val left = Offset(marker.x - uy * 11f, marker.y + ux * 11f)
+                    val right = Offset(marker.x + uy * 11f, marker.y - ux * 11f)
+                    drawPath(
+                        path = Path().apply {
+                            moveTo(tip.x, tip.y)
+                            lineTo(left.x, left.y)
+                            lineTo(right.x, right.y)
+                            close()
+                        },
+                        color = Color(0xFFD9B45B)
                     )
                 }
                 drawCircle(color = Color(0xFF6C5CE7), radius = 10f, center = centre)
