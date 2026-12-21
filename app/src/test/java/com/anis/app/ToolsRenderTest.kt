@@ -56,6 +56,9 @@ class ToolsRenderTest {
         shot("more-ar.png")
         rule.onNodeWithTag("nav_quran").performClick()
         rule.waitForTag("quran_root")
+        // The mushaf is parsed off the main thread; the index is not what this render is about until
+        // the first surah row exists.
+        rule.waitForTag("quran_surah_1")
         shot("quran-index-ar.png")
     }
 
