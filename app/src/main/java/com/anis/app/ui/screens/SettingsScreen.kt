@@ -62,7 +62,6 @@ fun SettingsScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(c.background, c.backgroundBottom)))
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp)
             .testTag("settings_root")

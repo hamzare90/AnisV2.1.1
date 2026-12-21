@@ -46,7 +46,6 @@ fun MoreScreen(onOpen: (AppScreen) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(c.background, c.backgroundBottom)))
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp)
             .testTag("more_root")

@@ -63,7 +63,15 @@ fun AnisBottomBar(selected: AnisTab, onSelect: (AnisTab) -> Unit, modifier: Modi
             .padding(horizontal = 12.dp, vertical = if (compact) 10.dp else 16.dp)
             .height(barHeight)
             .clip(shape)
-            .background(c.navFill)
+            // Glass, not a slab: translucent enough that the ground and its motif read through the bar.
+            .background(
+                androidx.compose.ui.graphics.Brush.verticalGradient(
+                    listOf(
+                        androidx.compose.ui.graphics.Color.White.copy(alpha = if (c.isDark) 0.09f else 0.40f),
+                        c.glassFill.copy(alpha = if (c.isDark) 0.62f else 0.78f)
+                    )
+                )
+            )
             .border(1.dp, c.glassBorder, shape)
             .padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,

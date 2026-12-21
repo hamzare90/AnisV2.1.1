@@ -50,9 +50,16 @@ class AdhanSchedulingTest {
         val scheduler = AdhanScheduler(ctx, settings, PrayerRepository())
 
         runBlocking { settings.clearLocation() }
-        runBlocking { scheduler.rescheduleAll() }
 
+        // Counted as a delta, not an absolute: the AlarmManager is shared state inside one test JVM, so
+        // an absolute zero here would depend on which class ran before this one.
         val am = ctx.getSystemService(AlarmManager::class.java)
-        assertEquals(0, Shadows.shadowOf(am).scheduledAlarms.size)
+        val before = Shadows.shadowOf(am).scheduledAlarms.size
+        runBlocking { scheduler.rescheduleAll() }
+        assertEquals(
+            "with no location nothing new is booked",
+            before,
+            Shadows.shadowOf(am).scheduledAlarms.size
+        )
     }
 }

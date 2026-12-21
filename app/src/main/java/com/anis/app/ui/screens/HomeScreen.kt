@@ -112,7 +112,6 @@ fun HomeScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(c.background, c.backgroundBottom)))
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp)
             .testTag("home_root")

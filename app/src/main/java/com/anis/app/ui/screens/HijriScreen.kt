@@ -76,7 +76,6 @@ fun HijriScreen(app: AnisApp, onBack: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(c.background, c.backgroundBottom)))
             .padding(horizontal = 16.dp)
             .testTag("hijri_root")
     ) {

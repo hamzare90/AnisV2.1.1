@@ -25,25 +25,20 @@ import androidx.compose.ui.unit.sp
 import com.anis.app.ui.theme.AnisTheme
 
 /**
- * The card every screen builds on. One radius, one padding, one hairline, and a fill that lifts very
- * slightly off the ground toward its top edge, so a stack of cards reads as a stack rather than as
- * boxes drawn on a background.
+ * The card every screen builds on: one radius, one padding, and real glass over the patterned ground,
+ * so a stack of cards reads as panes over the app's ground rather than as boxes drawn on a colour.
  */
 @Composable
 fun GlassCard(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
-    val c = AnisTheme.colors
-    val shape = RoundedCornerShape(22.dp)
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(Brush.verticalGradient(listOf(c.glassFill, c.surface)))
-            .border(1.dp, c.glassBorder, shape)
-            .padding(18.dp)
-    ) { content() }
+    GlassSurface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp)
+    ) {
+        Box(modifier = Modifier.padding(18.dp)) { content() }
+    }
 }
 
 /**

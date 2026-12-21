@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
@@ -146,15 +148,8 @@ private fun AnisRoot(
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val barHeight = 72.dp + 32.dp
     val colours = AnisTheme.colors
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                androidx.compose.ui.graphics.Brush.verticalGradient(
-                    listOf(colours.background, colours.backgroundBottom)
-                )
-            )
-    ) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        com.anis.app.ui.components.AnisBackground()
         // On a wide or landscape screen the column stops growing at 720dp and stays centred, so a
         // card cannot stretch past the edge or leave a dead margin on one side. The extra 16dp keeps
         // the last card of a scrolling screen clear of the bar when it is scrolled to the end.
@@ -223,6 +218,24 @@ private fun AnisRoot(
             }
         }
         }
+        // Content scrolls to just above the bar, but on first paint a card can still be sliced by the
+        // viewport edge. This fade turns that hard slice into a dissolve into the ground, and it takes
+        // no pointer input so nothing under it stops being tappable.
+        Box(
+            modifier = Modifier
+                .align(androidx.compose.ui.Alignment.BottomCenter)
+                .fillMaxWidth()
+                .height(28.dp)
+                .padding(bottom = navBottom)
+                .background(
+                    androidx.compose.ui.graphics.Brush.verticalGradient(
+                        listOf(
+                            androidx.compose.ui.graphics.Color.Transparent,
+                            colours.backgroundBottom
+                        )
+                    )
+                )
+        )
         AnisBottomBar(
             selected = selectedTab,
             onSelect = onTab,

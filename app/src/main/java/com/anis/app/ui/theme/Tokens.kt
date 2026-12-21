@@ -38,7 +38,8 @@ data class AnisColors(
 val AnisDark = AnisColors(
     isDark = true,
     background = Color(0xFF0B1220),
-    backgroundBottom = Color(0xFF080D17),
+    // Night navy into deep purple: the ground the glass is seen through.
+    backgroundBottom = Color(0xFF1B1136),
     surface = Color(0xFF131C2E),
     surfaceElevated = Color(0xFF182338),
     textPrimary = Color(0xFFF5EFE1),
@@ -57,7 +58,8 @@ val AnisDark = AnisColors(
 val AnisLight = AnisColors(
     isDark = false,
     background = Color(0xFFFBF7EE),
-    backgroundBottom = Color(0xFFF4EEE0),
+    // Cream into warm sand.
+    backgroundBottom = Color(0xFFEFE0C4),
     surface = Color(0xFFFFFFFF),
     surfaceElevated = Color(0xFFF6F1E6),
     textPrimary = Color(0xFF14181F),

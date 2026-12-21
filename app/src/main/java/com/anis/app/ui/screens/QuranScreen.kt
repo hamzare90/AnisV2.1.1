@@ -110,7 +110,6 @@ private fun SurahIndex(app: AnisApp, onOpenSurah: (Int, Int) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(c.background, c.backgroundBottom)))
             .padding(horizontal = 16.dp)
             .testTag("quran_root")
     ) {
@@ -281,7 +280,6 @@ private fun SurahReader(app: AnisApp, surah: Int, onBack: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(c.background, c.backgroundBottom)))
             .testTag("quran_reader")
     ) {
         Row(

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -137,7 +138,6 @@ fun PrayerScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(c.background, c.backgroundBottom)))
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp)
             .testTag("prayer_root")
@@ -418,14 +418,23 @@ private fun MethodSection(method: String, arabic: Boolean, onMethod: (String) ->
     val c = AnisTheme.colors
     SectionTitle(stringResource(R.string.prayer_method_title))
     val chipScroll = rememberScrollState()
-    Box(modifier = Modifier.fillMaxWidth()) {
+    val strip = RoundedCornerShape(20.dp)
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(strip)
+            .background(c.surface)
+            .border(1.dp, c.glassBorder, strip)
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .horizontalScroll(chipScroll)
+                .padding(vertical = 8.dp)
                 .testTag("prayer_methods"),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            Spacer(Modifier.width(10.dp))
             PrayerMethods.keys.forEach { key ->
                 val chosen = key == method
                 Box(
@@ -452,9 +461,11 @@ private fun MethodSection(method: String, arabic: Boolean, onMethod: (String) ->
                     )
                 }
             }
+            Spacer(Modifier.width(10.dp))
         }
         // The row scrolls sideways and twelve methods do not fit: an edge fade says so without a
-        // scrollbar. It has no pointer input, so it never eats a tap on the chip under it.
+        // scrollbar. It fades into the strip's own surface, so it matches in both themes, and it has no
+        // pointer input, so it never eats a tap on the chip under it.
         // Each fade appears only when there is something hidden on that side, so the selected chip at
         // the start is never dimmed by an overlay that has nothing to hide.
         val fade = androidx.compose.ui.graphics.Color.Transparent
@@ -462,18 +473,18 @@ private fun MethodSection(method: String, arabic: Boolean, onMethod: (String) ->
             Box(
                 modifier = Modifier
                     .align(Alignment.CenterStart)
-                    .width(26.dp)
-                    .height(40.dp)
-                    .background(Brush.horizontalGradient(listOf(c.background, fade)))
+                    .fillMaxHeight()
+                    .width(34.dp)
+                    .background(Brush.horizontalGradient(listOf(c.surface, fade)))
             )
         }
         if (chipScroll.canScrollForward) {
             Box(
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
-                    .width(26.dp)
-                    .height(40.dp)
-                    .background(Brush.horizontalGradient(listOf(fade, c.background)))
+                    .fillMaxHeight()
+                    .width(34.dp)
+                    .background(Brush.horizontalGradient(listOf(fade, c.surface)))
             )
         }
     }
@@ -568,9 +579,9 @@ private fun StepButton(icon: AnisIcon, tag: String, onClick: () -> Unit) {
 
 /** "+3 د" in Arabic, "+3 min" in English; zero shows as a bare zero so an untouched row reads clean. */
 private fun offsetLabel(minutes: Int, arabic: Boolean): String {
-    // No offset reads as a dash, not as the Arabic-Indic zero: that zero is a single dot and reads as
-    // an empty row.
-    if (minutes == 0) return "—"
+    // An explicit Latin zero: the Arabic-Indic zero is a single dot, and a dash next to a minus button
+    // reads as a second minus sign.
+    if (minutes == 0) return "0"
     val digits = if (arabic) kotlin.math.abs(minutes).toString().toArabicDigits()
     else kotlin.math.abs(minutes).toString()
     val unit = if (arabic) "د" else "min"
