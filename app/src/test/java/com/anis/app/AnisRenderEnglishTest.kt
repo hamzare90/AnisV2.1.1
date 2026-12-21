@@ -37,7 +37,7 @@ class AnisRenderEnglishTest {
     fun homeAndListeningInEnglish() {
         rule.waitForIdle()
         shot("home-en.png")
-        rule.onNodeWithTag("nav_listen").performClick()
+        rule.openListeningFromHome()
         rule.waitForIdle()
         shot("listen-en.png")
     }

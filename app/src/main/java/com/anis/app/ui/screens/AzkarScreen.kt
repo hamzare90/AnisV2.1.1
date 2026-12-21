@@ -18,9 +18,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -52,6 +49,8 @@ import com.anis.app.core.toArabicDigits
 import com.anis.app.ui.theme.AnisTheme
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import androidx.compose.ui.res.painterResource
+import com.anis.app.ui.icons.AnisIcons
 
 /**
  * The adhkar with a tap counter that remembers today's progress and starts fresh the next day.
@@ -183,7 +182,7 @@ fun AzkarScreen(app: AnisApp) {
                                 if (done) {
                                     Spacer(Modifier.size(6.dp))
                                     Icon(
-                                        Icons.Rounded.Check,
+                                        painterResource(AnisIcons.Check),
                                         contentDescription = stringResource(R.string.azkar_done),
                                         tint = c.gold,
                                         modifier = Modifier.size(18.dp)
@@ -203,7 +202,7 @@ fun AzkarScreen(app: AnisApp) {
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
-                                        Icons.Rounded.Refresh,
+                                        painterResource(AnisIcons.Refresh),
                                         contentDescription = stringResource(R.string.azkar_reset),
                                         tint = c.textSecondary,
                                         modifier = Modifier.size(15.dp)

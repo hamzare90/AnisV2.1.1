@@ -17,8 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.Canvas
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -48,6 +46,8 @@ import com.anis.app.core.Qibla
 import com.anis.app.data.settings.UserSettings
 import com.anis.app.ui.theme.AnisTheme
 import kotlin.math.roundToInt
+import androidx.compose.ui.res.painterResource
+import com.anis.app.ui.icons.AnisIcons
 
 /**
  * The qibla compass. The ring turns with the phone so north stays north, and the gold marker sits at
@@ -93,7 +93,7 @@ fun QiblaScreen(app: AnisApp, onBack: () -> Unit) {
         Spacer(Modifier.height(40.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                imageVector = Icons.Rounded.ArrowBack,
+                painter = painterResource(AnisIcons.Back),
                 contentDescription = stringResource(R.string.quran_back),
                 tint = c.gold,
                 modifier = Modifier.size(24.dp).clickable(onClick = onBack).testTag("qibla_back")

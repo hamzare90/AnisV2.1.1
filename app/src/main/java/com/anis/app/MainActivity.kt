@@ -34,6 +34,7 @@ import com.anis.app.ui.screens.AzkarScreen
 import com.anis.app.ui.screens.HomeRoute
 import com.anis.app.ui.screens.LibraryScreen
 import com.anis.app.ui.screens.ListeningScreen
+import com.anis.app.ui.screens.MoreScreen
 import com.anis.app.ui.screens.PrayerRoute
 import com.anis.app.ui.theme.AnisTheme
 
@@ -85,7 +86,11 @@ class MainActivity : ComponentActivity() {
                         },
                         onPush = { stack.add(it) },
                         onBack = { if (stack.size > 1) stack.removeAt(stack.lastIndex) },
-                        canGoBack = stack.size > 1
+                        canGoBack = stack.size > 1,
+                        // A pushed screen belongs to the tab it was opened from: that is the last tab
+                        // left in the stack, which is always there because the stack starts with one.
+                        selectedTab = stack.lastOrNull { it is Dest.Tab }?.let { (it as Dest.Tab).tab }
+                            ?: AnisTab.HOME
                     )
                 }
             }
@@ -98,11 +103,14 @@ class MainActivity : ComponentActivity() {
  * can show the right destination while it is open instead of falling back to Home.
  */
 enum class AppScreen(val key: String, val parentTab: AnisTab) {
-    SETTINGS("settings", AnisTab.HOME),
-    LICENCES("licences", AnisTab.HOME),
-    TASBIH("tasbih", AnisTab.AZKAR),
-    QIBLA("qibla", AnisTab.PRAYER),
-    HIJRI("hijri", AnisTab.HOME);
+    PRAYER("prayer", AnisTab.MORE),
+    LISTENING("listen", AnisTab.MORE),
+    LIBRARY("library", AnisTab.MORE),
+    TASBIH("tasbih", AnisTab.MORE),
+    QIBLA("qibla", AnisTab.MORE),
+    HIJRI("hijri", AnisTab.MORE),
+    SETTINGS("settings", AnisTab.MORE),
+    LICENCES("licences", AnisTab.MORE);
 
     companion object {
         fun fromKey(key: String): AppScreen? = entries.firstOrNull { it.key == key }
@@ -125,7 +133,8 @@ private fun AnisRoot(
     onTab: (AnisTab) -> Unit,
     onPush: (Dest) -> Unit,
     onBack: () -> Unit,
-    canGoBack: Boolean
+    canGoBack: Boolean,
+    selectedTab: AnisTab
 ) {
     // The player publishes its own state; nothing here polls it.
     val playback by PlayerHolder.state.collectAsState()
@@ -158,6 +167,15 @@ private fun AnisRoot(
         Box(modifier = Modifier.fillMaxHeight().widthIn(max = 720.dp)) {
             when (here) {
                 is Dest.Screen -> when (here.screen) {
+                    AppScreen.PRAYER -> PrayerRoute(app = app)
+                    AppScreen.LISTENING -> ListeningScreen(app = app, playback = playback, onBack = onBack)
+                    AppScreen.LIBRARY -> LibraryScreen(
+                        app = app,
+                        playback = playback,
+                        onOpenListening = { onPush(Dest.Screen(AppScreen.LISTENING)) },
+                        onOpenSurah = { s -> onPush(Dest.Reader(s)) },
+                        onBack = onBack
+                    )
                     AppScreen.TASBIH -> com.anis.app.ui.screens.TasbihScreen(app = app, onBack = onBack)
                     AppScreen.QIBLA -> com.anis.app.ui.screens.QiblaScreen(app = app, onBack = onBack)
                     AppScreen.HIJRI -> com.anis.app.ui.screens.HijriScreen(app = app, onBack = onBack)
@@ -182,34 +200,31 @@ private fun AnisRoot(
                     playback = playback,
                     dark = dark,
                     onToggleTheme = onToggleTheme,
-                        onOpenListening = { onTab(AnisTab.LISTEN) },
-                        onOpenPrayer = { onTab(AnisTab.PRAYER) },
-                        onOpenAzkar = { onTab(AnisTab.AZKAR) },
-                        onOpenQuran = { onPush(Dest.Reader(0)) },
+                        onOpenListening = { onPush(Dest.Screen(AppScreen.LISTENING)) },
+                        onOpenPrayer = { onPush(Dest.Screen(AppScreen.PRAYER)) },
+                        onOpenAzkar = { onTab(AnisTab.ADHKAR) },
+                        onOpenQuran = { onTab(AnisTab.QURAN) },
                         onOpenTools = { key ->
                             AppScreen.fromKey(key)?.let { onPush(Dest.Screen(it)) }
                         },
                         onOpenSettings = { onPush(Dest.Screen(AppScreen.SETTINGS)) }
                     )
-                    AnisTab.LISTEN -> ListeningScreen(app = app, playback = playback)
-                    AnisTab.LIBRARY -> LibraryScreen(
+                    AnisTab.QURAN -> com.anis.app.ui.screens.QuranScreen(
                         app = app,
-                        playback = playback,
-                        onOpenListening = { onTab(AnisTab.LISTEN) },
-                        onOpenSurah = { s -> onPush(Dest.Reader(s)) }
+                        surah = null,
+                        onOpenSurah = { s, _ -> onPush(Dest.Reader(s)) },
+                        onBack = { onTab(AnisTab.HOME) }
                     )
-                    AnisTab.PRAYER -> PrayerRoute(app = app)
-                    AnisTab.AZKAR -> AzkarScreen(app)
+                    AnisTab.ADHKAR -> AzkarScreen(app)
+                    AnisTab.MORE -> com.anis.app.ui.screens.MoreScreen(
+                        onOpen = { screen -> onPush(Dest.Screen(screen)) }
+                    )
                 }
             }
         }
         }
         AnisBottomBar(
-            selected = when (here) {
-                is Dest.Tab -> here.tab
-                is Dest.Screen -> here.screen.parentTab
-                is Dest.Reader -> AnisTab.LIBRARY
-            },
+            selected = selectedTab,
             onSelect = onTab,
             modifier = Modifier
                 .align(androidx.compose.ui.Alignment.BottomCenter)

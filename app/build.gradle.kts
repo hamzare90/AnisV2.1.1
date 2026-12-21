@@ -15,8 +15,9 @@ android {
         minSdk = 24
         targetSdk = 36
         // Starts well above the old v19 build (versionCode 9) so no future build can be a downgrade.
-        versionCode = 101
-        versionName = "2.1.2"
+        versionCode = 102
+        // Build 1 of the 3.0 line: the shell and the prayer screens. Not a store release.
+        versionName = "3.0.0-alpha1"
     }
 
     buildTypes {

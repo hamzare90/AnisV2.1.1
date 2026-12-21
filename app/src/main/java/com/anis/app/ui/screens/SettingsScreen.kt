@@ -16,10 +16,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -45,6 +41,8 @@ import com.anis.app.ui.components.GlassCard
 import com.anis.app.ui.components.SectionTitle
 import com.anis.app.ui.theme.AnisTheme
 import kotlinx.coroutines.launch
+import androidx.compose.ui.res.painterResource
+import com.anis.app.ui.icons.AnisIcons
 
 /** Everything the user can change, in one place, including the credits. */
 @Composable
@@ -71,7 +69,7 @@ fun SettingsScreen(
         Spacer(Modifier.height(40.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                imageVector = Icons.Rounded.ArrowBack,
+                painter = painterResource(AnisIcons.Back),
                 contentDescription = stringResource(R.string.quran_back),
                 tint = c.gold,
                 modifier = Modifier.size(24.dp).clickable(onClick = onBack).testTag("settings_back")
@@ -118,7 +116,7 @@ fun SettingsScreen(
                     color = if (selected) c.gold else c.textPrimary,
                     modifier = Modifier.weight(1f)
                 )
-                if (selected) Icon(Icons.Rounded.Check, contentDescription = null, tint = c.gold, modifier = Modifier.size(18.dp))
+                if (selected) Icon(painterResource(AnisIcons.Check), contentDescription = null, tint = c.gold, modifier = Modifier.size(18.dp))
             }
         }
         Spacer(Modifier.height(16.dp))
@@ -169,7 +167,7 @@ fun SettingsScreen(
                         .background(if (on) c.purpleDeep else c.surfaceElevated),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (on) Icon(Icons.Rounded.Check, contentDescription = null, tint = c.gold, modifier = Modifier.size(14.dp))
+                    if (on) Icon(painterResource(AnisIcons.Check), contentDescription = null, tint = c.gold, modifier = Modifier.size(14.dp))
                 }
             }
         }
@@ -204,7 +202,7 @@ fun SettingsScreen(
                     modifier = Modifier.weight(1f)
                 )
                 Icon(
-                    Icons.Rounded.ChevronLeft,
+                    painterResource(AnisIcons.Chevron),
                     contentDescription = null,
                     tint = c.gold,
                     modifier = Modifier.size(20.dp)

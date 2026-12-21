@@ -41,7 +41,7 @@ class PrayerOffsetsTest {
 
     private fun openPrayer() {
         rule.waitForIdle()
-        rule.onNodeWithTag("nav_prayer").performClick()
+        rule.openPrayerFromHome()
         rule.waitUntil(10_000) {
             rule.onAllNodesWithTag("prayer_hero").fetchSemanticsNodes().isNotEmpty()
         }
@@ -83,7 +83,7 @@ class PrayerOffsetsTest {
         // Reset puts it back, so a stray tap is not something he has to live with.
         rule.onNodeWithTag("prayer_offset_reset_fajr").performScrollTo().performClick()
         rule.waitUntil(10_000) { savedOffset("fajr") == 0 }
-        rule.onNodeWithTag("prayer_offset_value_fajr").performScrollTo().assertTextEquals("٠")
+        rule.onNodeWithTag("prayer_offset_value_fajr").performScrollTo().assertTextEquals("—")
     }
 
     @Test

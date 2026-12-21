@@ -16,16 +16,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoStories
-import androidx.compose.material.icons.rounded.DarkMode
-import androidx.compose.material.icons.rounded.Explore
-import androidx.compose.material.icons.rounded.Mosque
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.MyLocation
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Spa
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -57,6 +47,8 @@ import com.anis.app.ui.home.HomeViewModel
 import com.anis.app.ui.theme.AnisTheme
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import androidx.compose.ui.res.painterResource
+import com.anis.app.ui.icons.AnisIcons
 
 /**
  * Home leads with the prayer that is coming and how long is left, because that is the thing he opens
@@ -129,12 +121,22 @@ fun HomeScreen(
                 color = c.gold,
                 modifier = Modifier.weight(1f)
             )
-            Icon(
-                Icons.Rounded.Settings,
-                contentDescription = stringResource(R.string.settings_title),
-                tint = c.textSecondary,
-                modifier = Modifier.size(24.dp).clickable(onClick = onOpenSettings).testTag("home_settings")
-            )
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(c.surface)
+                    .clickable(onClick = onOpenSettings)
+                    .testTag("home_settings"),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painterResource(AnisIcons.Settings),
+                    contentDescription = stringResource(R.string.settings_title),
+                    tint = c.gold,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
         }
         Text(stringResource(R.string.app_tagline), style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
         Spacer(Modifier.height(4.dp))
@@ -171,7 +173,7 @@ fun HomeScreen(
                             .testTag("home_continue_play"),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = c.gold)
+                        Icon(painterResource(AnisIcons.Play), contentDescription = null, tint = c.gold)
                     }
                     Spacer(Modifier.size(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
@@ -220,12 +222,12 @@ fun HomeScreen(
 
         SectionTitle(stringResource(R.string.home_services))
         val tiles = listOf(
-            Triple(R.string.home_tile_quran, R.string.home_tile_quran_sub, Icons.Rounded.AutoStories),
-            Triple(R.string.home_tile_ambience, R.string.home_tile_ambience_sub, Icons.Rounded.MusicNote),
-            Triple(R.string.home_tile_adhan, R.string.home_tile_adhan_sub, Icons.Rounded.Mosque),
-            Triple(R.string.home_tile_azkar, R.string.home_tile_azkar_sub, Icons.Rounded.Spa),
-            Triple(R.string.home_tile_qibla, R.string.home_tile_qibla_sub, Icons.Rounded.Explore),
-            Triple(R.string.home_tile_night, R.string.home_tile_night_sub, Icons.Rounded.DarkMode)
+            Triple(R.string.home_tile_quran, R.string.home_tile_quran_sub, AnisIcons.Quran),
+            Triple(R.string.home_tile_ambience, R.string.home_tile_ambience_sub, AnisIcons.Ambience),
+            Triple(R.string.home_tile_adhan, R.string.home_tile_adhan_sub, AnisIcons.Prayer),
+            Triple(R.string.home_tile_azkar, R.string.home_tile_azkar_sub, AnisIcons.Adhkar),
+            Triple(R.string.home_tile_qibla, R.string.home_tile_qibla_sub, AnisIcons.Qibla),
+            Triple(R.string.home_tile_night, R.string.home_tile_night_sub, AnisIcons.Night)
         )
         tiles.chunked(2).forEach { row ->
             Row(
@@ -273,7 +275,7 @@ private fun NextPrayer(times: PrayerTimes, onOpenPrayer: () -> Unit) {
                 Box(
                     modifier = Modifier.size(44.dp).clip(CircleShape).background(c.purpleDeep),
                     contentAlignment = Alignment.Center
-                ) { Icon(Icons.Rounded.MyLocation, contentDescription = null, tint = c.gold) }
+                ) { Icon(painterResource(AnisIcons.Location), contentDescription = null, tint = c.gold) }
                 Spacer(Modifier.size(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -297,7 +299,7 @@ private fun NextPrayer(times: PrayerTimes, onOpenPrayer: () -> Unit) {
                 Box(
                     modifier = Modifier.size(44.dp).clip(CircleShape).background(c.purpleDeep),
                     contentAlignment = Alignment.Center
-                ) { Icon(Icons.Rounded.Mosque, contentDescription = null, tint = c.gold) }
+                ) { Icon(painterResource(AnisIcons.Prayer), contentDescription = null, tint = c.gold) }
                 Spacer(Modifier.size(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -388,7 +390,7 @@ private fun clock(entry: PrayerTimeEntry): String =
 private fun Tile(
     title: String,
     subtitle: String,
-    icon: ImageVector,
+    @androidx.annotation.DrawableRes icon: Int,
     highlighted: Boolean,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
@@ -404,7 +406,7 @@ private fun Tile(
             .padding(14.dp),
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(icon, contentDescription = null, tint = c.gold, modifier = Modifier.size(24.dp))
+        Icon(painterResource(icon), contentDescription = null, tint = c.gold, modifier = Modifier.size(24.dp))
         Spacer(Modifier.height(8.dp))
         Text(title, style = MaterialTheme.typography.titleMedium, color = c.textPrimary, maxLines = 1)
         Text(subtitle, fontSize = 11.sp, color = c.textSecondary, maxLines = 1)

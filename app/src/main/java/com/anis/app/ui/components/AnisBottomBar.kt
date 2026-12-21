@@ -1,5 +1,6 @@
 package com.anis.app.ui.components
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -10,17 +11,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoStories
-import androidx.compose.material.icons.rounded.Headphones
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Mosque
-import androidx.compose.material.icons.rounded.Spa
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,35 +21,42 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.anis.app.R
+import com.anis.app.ui.icons.AnisIcons
 import com.anis.app.ui.theme.AnisTheme
 
+/**
+ * The four destinations of the app shell: Home, Quran, Adhkar, More. Everything that is not one of
+ * those four lives inside More, so the bar never grows a fifth slot as the app gains screens.
+ */
 enum class AnisTab(val tag: String) {
-    LISTEN("nav_listen"), LIBRARY("nav_library"), HOME("nav_home"), PRAYER("nav_prayer"), AZKAR("nav_azkar")
+    HOME("nav_home"),
+    QURAN("nav_quran"),
+    ADHKAR("nav_azkar"),
+    MORE("nav_more")
 }
 
 /**
- * Floating bar with five slots and Home raised in the centre. The order is written start-to-end so
- * RTL mirrors it automatically: Listening, Library, Home, Prayer, Azkar.
+ * Floating bar with four slots. The order is written start-to-end so RTL mirrors it automatically.
+ * The selected slot is the only place the filled icon variant is used, so the current destination is
+ * legible without relying on colour.
  */
 @Composable
 fun AnisBottomBar(selected: AnisTab, onSelect: (AnisTab) -> Unit, modifier: Modifier = Modifier) {
     val c = AnisTheme.colors
-    val shape = RoundedCornerShape(28.dp)
-    // A short screen gets a shorter bar and smaller type, so five labels always fit above the
-    // system navigation area instead of being clipped by it.
+    val shape = RoundedCornerShape(26.dp)
     val compact = LocalConfiguration.current.screenHeightDp < 640 ||
         LocalConfiguration.current.screenWidthDp < 360
-    val barHeight = if (compact) 60.dp else 72.dp
+    val barHeight = if (compact) 62.dp else 74.dp
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -65,64 +65,56 @@ fun AnisBottomBar(selected: AnisTab, onSelect: (AnisTab) -> Unit, modifier: Modi
             .clip(shape)
             .background(c.navFill)
             .border(1.dp, c.glassBorder, shape)
-            .padding(horizontal = 4.dp),
+            .padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceEvenly
     ) {
-        NavSlot(AnisTab.LISTEN, Icons.Rounded.Headphones, R.string.nav_listen, selected, onSelect, compact = compact)
-        NavSlot(AnisTab.LIBRARY, Icons.Rounded.AutoStories, R.string.nav_library, selected, onSelect, compact = compact)
-        NavSlot(AnisTab.HOME, Icons.Rounded.Home, R.string.nav_home, selected, onSelect, raised = true, compact = compact)
-        NavSlot(AnisTab.PRAYER, Icons.Rounded.Mosque, R.string.nav_prayer, selected, onSelect, compact = compact)
-        NavSlot(AnisTab.AZKAR, Icons.Rounded.Spa, R.string.nav_azkar, selected, onSelect, compact = compact)
+        NavSlot(AnisTab.HOME, AnisIcons.Home, AnisIcons.HomeFilled, R.string.nav_home, selected, onSelect, compact)
+        NavSlot(AnisTab.QURAN, AnisIcons.Quran, AnisIcons.QuranFilled, R.string.nav_quran, selected, onSelect, compact)
+        NavSlot(AnisTab.ADHKAR, AnisIcons.Adhkar, AnisIcons.AdhkarFilled, R.string.nav_azkar, selected, onSelect, compact)
+        NavSlot(AnisTab.MORE, AnisIcons.More, AnisIcons.MoreFilled, R.string.nav_more, selected, onSelect, compact)
     }
 }
 
 @Composable
 private fun NavSlot(
     tab: AnisTab,
-    icon: ImageVector,
+    @DrawableRes icon: Int,
+    @DrawableRes iconSelected: Int,
     labelRes: Int,
     selected: AnisTab,
     onSelect: (AnisTab) -> Unit,
-    raised: Boolean = false,
-    compact: Boolean = false
+    compact: Boolean
 ) {
     val c = AnisTheme.colors
     val isSelected = selected == tab
     val tint = if (isSelected) c.gold else MaterialTheme.colorScheme.onSurfaceVariant
     Column(
         modifier = Modifier
-            .heightIn(min = if (compact) 40.dp else 48.dp)
-            .offset(y = if (raised) (if (compact) (-8).dp else (-14).dp) else 0.dp)
+            .heightIn(min = if (compact) 46.dp else 54.dp)
             .clip(RoundedCornerShape(18.dp))
             .background(if (isSelected) c.navActivePill else c.navFill.copy(alpha = 0f))
             .clickable { onSelect(tab) }
-            // The selected destination is a semantic state, so a test (and a screen reader) can tell
+            // The selected destination is a semantic state, so a test and a screen reader can tell
             // which tab is current instead of guessing from colour.
             .semantics { this.selected = isSelected }
-            .padding(horizontal = 10.dp, vertical = 6.dp)
+            .padding(horizontal = 16.dp, vertical = 7.dp)
             .testTag(tab.tag),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Box(
-            modifier = Modifier
-                .size(if (raised) (if (compact) 36.dp else 44.dp) else (if (compact) 26.dp else 30.dp))
-                .clip(CircleShape)
-                .background(if (raised) c.purpleDeep else c.navFill.copy(alpha = 0f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(icon, contentDescription = null, tint = if (raised) c.gold else tint,
-                modifier = Modifier.size(if (raised) (if (compact) 22.dp else 26.dp) else (if (compact) 19.dp else 22.dp)))
-        }
-        if (!raised) {
-            Text(
-                text = stringResource(labelRes),
-                fontSize = if (compact) 9.sp else 11.sp,
-                fontWeight = FontWeight.Medium,
-                color = if (isSelected) c.gold else MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1
-            )
-        }
+        Icon(
+            painter = painterResource(if (isSelected) iconSelected else icon),
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier.size(if (compact) 21.dp else 24.dp)
+        )
+        Text(
+            text = stringResource(labelRes),
+            fontSize = if (compact) 9.sp else 11.sp,
+            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+            color = tint,
+            maxLines = 1
+        )
     }
 }

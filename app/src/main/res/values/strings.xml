@@ -161,4 +161,20 @@
     <string name="prayer_alarm_title">الأذان في وقته بالضبط</string>
     <string name="prayer_alarm_body">يحتاج أندرويد إذن «التنبيهات الدقيقة»، وإلا فقد يتأخر الأذان بضع دقائق.</string>
     <string name="prayer_alarm_grant">امنح الإذن</string>
+    <!-- Build 1: four destinations, the More screen, and the back affordance on pushed screens. -->
+    <string name="nav_quran">القرآن</string>
+    <string name="nav_more">المزيد</string>
+    <string name="back">رجوع</string>
+    <string name="more_title">المزيد</string>
+    <string name="more_worship">العبادة</string>
+    <string name="more_audio">الاستماع</string>
+    <string name="more_app">التطبيق</string>
+    <string name="more_prayer">المواقيت والأذان</string>
+    <string name="more_prayer_sub">المواقيت، طريقة الحساب، دقائق كل صلاة</string>
+    <string name="more_tasbih_sub">عدّاد الذكر</string>
+    <string name="more_qibla_sub">اتجاه القبلة</string>
+    <string name="more_hijri_sub">التقويم الهجري</string>
+    <string name="more_listen_sub">التلاوات والقُرّاء</string>
+    <string name="more_library_sub">السور المحفوظة</string>
+    <string name="more_settings_sub">المظهر، الموقع، المصادر</string>
 </resources>

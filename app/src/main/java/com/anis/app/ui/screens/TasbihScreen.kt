@@ -17,9 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -47,6 +44,8 @@ import com.anis.app.core.toArabicDigits
 import com.anis.app.data.settings.UserSettings
 import com.anis.app.ui.theme.AnisTheme
 import kotlinx.coroutines.launch
+import androidx.compose.ui.res.painterResource
+import com.anis.app.ui.icons.AnisIcons
 
 /**
  * The tasbih. One big target, a running total that survives leaving the screen, and a cycle that
@@ -89,7 +88,7 @@ fun TasbihScreen(app: AnisApp, onBack: () -> Unit) {
         Spacer(Modifier.height(40.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                imageVector = Icons.Rounded.ArrowBack,
+                painter = painterResource(AnisIcons.Back),
                 contentDescription = stringResource(R.string.quran_back),
                 tint = c.gold,
                 modifier = Modifier.size(24.dp).clickable(onClick = onBack).testTag("tasbih_back")
@@ -133,7 +132,7 @@ fun TasbihScreen(app: AnisApp, onBack: () -> Unit) {
                     .testTag("tasbih_reset"),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.tasbih_reset), tint = c.textSecondary, modifier = Modifier.size(18.dp))
+                Icon(painterResource(AnisIcons.Refresh), contentDescription = stringResource(R.string.tasbih_reset), tint = c.textSecondary, modifier = Modifier.size(18.dp))
             }
         }
         Spacer(Modifier.height(24.dp))

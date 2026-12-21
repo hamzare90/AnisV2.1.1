@@ -6,6 +6,8 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
@@ -50,7 +52,7 @@ class PrayerRenderEnglishTest {
         val app = rule.activity.application as AnisApp
         runBlocking { app.settings.clearLocation() }
         rule.waitForIdle()
-        rule.onNodeWithTag("nav_prayer").performClick()
+        rule.openPrayerFromHome()
         rule.waitUntil(5_000) {
             rule.onAllNodesWithTag("prayer_set_location").fetchSemanticsNodes().isNotEmpty()
         }
@@ -61,5 +63,8 @@ class PrayerRenderEnglishTest {
             rule.onAllNodesWithTag("prayer_hero").fetchSemanticsNodes().isNotEmpty()
         }
         shot("prayer-en.png")
+        rule.onNodeWithTag("prayer_root").performTouchInput { swipeUp() }
+        rule.waitForIdle()
+        shot("prayer-tools-en.png")
     }
 }

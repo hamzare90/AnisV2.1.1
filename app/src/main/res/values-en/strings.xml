@@ -161,4 +161,20 @@
     <string name="prayer_alarm_title">Adhan at the exact minute</string>
     <string name="prayer_alarm_body">Android needs the exact-alarm permission, or the adhan may arrive a few minutes late.</string>
     <string name="prayer_alarm_grant">Grant it</string>
+    <!-- Build 1: four destinations, the More screen, and the back affordance on pushed screens. -->
+    <string name="nav_quran">Quran</string>
+    <string name="nav_more">More</string>
+    <string name="back">Back</string>
+    <string name="more_title">More</string>
+    <string name="more_worship">Worship</string>
+    <string name="more_audio">Listening</string>
+    <string name="more_app">App</string>
+    <string name="more_prayer">Prayer times and adhan</string>
+    <string name="more_prayer_sub">Times, calculation method, minutes per prayer</string>
+    <string name="more_tasbih_sub">Dhikr counter</string>
+    <string name="more_qibla_sub">Direction of the Kaaba</string>
+    <string name="more_hijri_sub">Hijri calendar</string>
+    <string name="more_listen_sub">Recitations and reciters</string>
+    <string name="more_library_sub">Saved surahs</string>
+    <string name="more_settings_sub">Theme, location, sources</string>
 </resources>

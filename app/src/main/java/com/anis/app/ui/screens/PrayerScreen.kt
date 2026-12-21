@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -23,13 +25,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Alarm
-import androidx.compose.material.icons.rounded.Mosque
-import androidx.compose.material.icons.rounded.MyLocation
-import androidx.compose.material.icons.rounded.Remove
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -72,6 +67,8 @@ import com.anis.app.ui.prayer.PrayerViewModel
 import com.anis.app.ui.theme.AnisTheme
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import androidx.compose.ui.res.painterResource
+import com.anis.app.ui.icons.AnisIcons
 
 /**
  * Prayer times for the saved location, calculated on the device. With no location saved the screen
@@ -166,7 +163,17 @@ fun PrayerScreen(
         } else {
             if (times.hasLocation && times.next != null) {
                 NextPrayerCard(times)
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(12.dp))
+            }
+
+            // Above the times on purpose: an alarm that fires a few minutes late is a problem he has
+            // to be able to fix from the screen he is already looking at.
+            if (!state.exactAlarmAllowed) {
+                AlarmCard(onGrant = { alarmLauncher.launch(ExactAlarm.requestIntent(ctx)) })
+                Spacer(Modifier.height(12.dp))
+            }
+
+            if (times.hasLocation && times.next != null) {
                 SectionTitle(stringResource(R.string.prayer_today))
                 times.entries.forEach { entry -> PrayerRow(entry = entry, next = times.next, now = times.now) }
                 Spacer(Modifier.height(4.dp))
@@ -176,11 +183,6 @@ fun PrayerScreen(
                     color = c.textSecondary,
                     modifier = Modifier.testTag("prayer_method_label")
                 )
-                Spacer(Modifier.height(16.dp))
-            }
-
-            if (!state.exactAlarmAllowed) {
-                AlarmCard(onGrant = { alarmLauncher.launch(ExactAlarm.requestIntent(ctx)) })
                 Spacer(Modifier.height(16.dp))
             }
 
@@ -215,7 +217,7 @@ private fun NextPrayerCard(times: PrayerTimes) {
             Box(
                 modifier = Modifier.size(56.dp).clip(CircleShape).background(c.purpleDeep),
                 contentAlignment = Alignment.Center
-            ) { Icon(Icons.Rounded.Mosque, contentDescription = null, tint = c.gold) }
+            ) { Icon(painterResource(AnisIcons.Prayer), contentDescription = null, tint = c.gold) }
             Spacer(Modifier.height(8.dp))
             Text(stringResource(R.string.prayer_next), fontSize = 12.sp, color = c.textSecondary)
             Text(
@@ -253,7 +255,7 @@ private fun AlarmCard(onGrant: () -> Unit) {
             Box(
                 modifier = Modifier.size(40.dp).clip(CircleShape).background(c.purpleDeep),
                 contentAlignment = Alignment.Center
-            ) { Icon(Icons.Rounded.Alarm, contentDescription = null, tint = c.gold, modifier = Modifier.size(20.dp)) }
+            ) { Icon(painterResource(AnisIcons.Alarm), contentDescription = null, tint = c.gold, modifier = Modifier.size(20.dp)) }
             Spacer(Modifier.size(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -268,17 +270,23 @@ private fun AlarmCard(onGrant: () -> Unit) {
                 )
             }
         }
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(12.dp))
         Box(
             modifier = Modifier
+                .fillMaxWidth()
                 .clip(RoundedCornerShape(16.dp))
-                .background(c.purpleDeep)
+                .background(c.gold)
                 .clickable(onClick = onGrant)
-                .padding(horizontal = 14.dp, vertical = 8.dp)
+                .padding(vertical = 13.dp)
                 .testTag("prayer_alarm_grant"),
             contentAlignment = Alignment.Center
         ) {
-            Text(stringResource(R.string.prayer_alarm_grant), fontSize = 13.sp, color = c.gold)
+            Text(
+                stringResource(R.string.prayer_alarm_grant),
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = c.background
+            )
         }
         }
     }
@@ -336,7 +344,7 @@ private fun LocationCard(
                         contentAlignment = Alignment.Center
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Rounded.MyLocation, contentDescription = null, tint = c.gold, modifier = Modifier.size(18.dp))
+                            Icon(painterResource(AnisIcons.Location), contentDescription = null, tint = c.gold, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.size(6.dp))
                             Text(
                                 text = if (state.locating) stringResource(R.string.prayer_locating)
@@ -364,7 +372,7 @@ private fun LocationCard(
                     singleLine = true,
                     trailingIcon = {
                         Icon(
-                            Icons.Rounded.Search,
+                            painterResource(AnisIcons.Search),
                             contentDescription = null,
                             tint = c.gold,
                             modifier = Modifier.clickable(onClick = onSearch).testTag("prayer_search_button")
@@ -407,31 +415,62 @@ private fun LocationCard(
 private fun MethodSection(method: String, arabic: Boolean, onMethod: (String) -> Unit) {
     val c = AnisTheme.colors
     SectionTitle(stringResource(R.string.prayer_method_title))
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .testTag("prayer_methods"),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        PrayerMethods.keys.forEach { key ->
-            val chosen = key == method
+    val chipScroll = rememberScrollState()
+    Box(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(chipScroll)
+                .testTag("prayer_methods"),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            PrayerMethods.keys.forEach { key ->
+                val chosen = key == method
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(if (chosen) c.purpleDeep else c.surfaceElevated)
+                        .border(
+                            width = if (chosen) 1.dp else 1.dp,
+                            color = if (chosen) c.gold else c.surfaceElevated,
+                            shape = RoundedCornerShape(18.dp)
+                        )
+                        .clickable { onMethod(key) }
+                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                        .testTag("prayer_method_chip_$key"),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = PrayerMethods.label(key, arabic),
+                        fontSize = 12.sp,
+                        color = if (chosen) c.gold else c.textSecondary,
+                        fontWeight = if (chosen) FontWeight.Bold else FontWeight.Normal
+                    )
+                }
+            }
+        }
+        // The row scrolls sideways and twelve methods do not fit: an edge fade says so without a
+        // scrollbar. It has no pointer input, so it never eats a tap on the chip under it.
+        // Each fade appears only when there is something hidden on that side, so the selected chip at
+        // the start is never dimmed by an overlay that has nothing to hide.
+        val fade = androidx.compose.ui.graphics.Color.Transparent
+        if (chipScroll.canScrollBackward) {
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(if (chosen) c.purpleDeep else c.surfaceElevated)
-                    .clickable { onMethod(key) }
-                    .padding(horizontal = 12.dp, vertical = 8.dp)
-                    .testTag("prayer_method_chip_$key"),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = PrayerMethods.label(key, arabic),
-                    fontSize = 12.sp,
-                    color = if (chosen) c.gold else c.textSecondary,
-                    fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal
-                )
-            }
+                    .align(Alignment.CenterStart)
+                    .width(26.dp)
+                    .height(40.dp)
+                    .background(Brush.horizontalGradient(listOf(c.background, fade)))
+            )
+        }
+        if (chipScroll.canScrollForward) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .width(26.dp)
+                    .height(40.dp)
+                    .background(Brush.horizontalGradient(listOf(fade, c.background)))
+            )
         }
     }
     Spacer(Modifier.height(6.dp))
@@ -473,7 +512,7 @@ private fun OffsetSection(
                         modifier = Modifier.weight(1f)
                     )
                     StepButton(
-                        icon = Icons.Rounded.Remove,
+                        icon = AnisIcons.Minus,
                         tag = "prayer_offset_minus_${prayer.key}",
                         onClick = { onShift(prayer, -1) }
                     )
@@ -482,11 +521,12 @@ private fun OffsetSection(
                         fontSize = 13.sp,
                         color = if (minutes == 0) c.textSecondary else c.gold,
                         modifier = Modifier
-                            .padding(horizontal = 10.dp)
-                            .testTag("prayer_offset_value_${prayer.key}")
+                            .width(52.dp)
+                            .testTag("prayer_offset_value_${prayer.key}"),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
                     StepButton(
-                        icon = Icons.Rounded.Add,
+                        icon = AnisIcons.Plus,
                         tag = "prayer_offset_plus_${prayer.key}",
                         onClick = { onShift(prayer, 1) }
                     )
@@ -509,7 +549,7 @@ private fun OffsetSection(
 }
 
 @Composable
-private fun StepButton(icon: androidx.compose.ui.graphics.vector.ImageVector, tag: String, onClick: () -> Unit) {
+private fun StepButton(@androidx.annotation.DrawableRes icon: Int, tag: String, onClick: () -> Unit) {
     val c = AnisTheme.colors
     Box(
         modifier = Modifier
@@ -519,17 +559,18 @@ private fun StepButton(icon: androidx.compose.ui.graphics.vector.ImageVector, ta
             .clickable(onClick = onClick)
             .testTag(tag),
         contentAlignment = Alignment.Center
-    ) { Icon(icon, contentDescription = null, tint = c.gold, modifier = Modifier.size(16.dp)) }
+    ) { Icon(painterResource(icon), contentDescription = null, tint = c.gold, modifier = Modifier.size(16.dp)) }
 }
 
 /** "+3 د" in Arabic, "+3 min" in English; zero shows as a bare zero so an untouched row reads clean. */
 private fun offsetLabel(minutes: Int, arabic: Boolean): String {
-    val digits = if (arabic) minutes.toString().toArabicDigits() else minutes.toString()
+    // No offset reads as a dash, not as the Arabic-Indic zero: that zero is a single dot and reads as
+    // an empty row.
+    if (minutes == 0) return "—"
+    val digits = if (arabic) kotlin.math.abs(minutes).toString().toArabicDigits()
+    else kotlin.math.abs(minutes).toString()
     val unit = if (arabic) "د" else "min"
-    return if (minutes == 0) digits else {
-        val signed = if (minutes > 0) "+$digits" else "−${digits.removePrefix("-")}"
-        "$signed $unit"
-    }
+    return (if (minutes > 0) "+$digits" else "−$digits") + " " + unit
 }
 
 @Composable

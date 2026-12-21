@@ -52,7 +52,7 @@ class AnisRenderTest {
     fun homeAndListeningInBothLanguages() {
         rule.waitForIdle()
         shot("home-ar.png")
-        rule.onNodeWithTag("nav_listen").performClick()
+        rule.openListeningFromHome()
         rule.waitForIdle()
         shot("listen-ar.png")
     }

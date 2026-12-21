@@ -17,14 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CloudDownload
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FavoriteBorder
-import androidx.compose.material.icons.rounded.List
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -58,6 +50,8 @@ import com.anis.app.ui.components.GlassCard
 import com.anis.app.ui.components.SectionTitle
 import com.anis.app.ui.theme.AnisTheme
 import kotlinx.coroutines.launch
+import androidx.compose.ui.res.painterResource
+import com.anis.app.ui.icons.AnisIcons
 
 private fun formatTime(ms: Long): String {
     val total = (ms / 1000).coerceAtLeast(0)
@@ -65,7 +59,7 @@ private fun formatTime(ms: Long): String {
 }
 
 @Composable
-fun ListeningScreen(app: AnisApp, playback: PlaybackState) {
+fun ListeningScreen(app: AnisApp, playback: PlaybackState, onBack: (() -> Unit)? = null) {
     val c = AnisTheme.colors
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -90,9 +84,20 @@ fun ListeningScreen(app: AnisApp, playback: PlaybackState) {
 
     LaunchedEffect(Unit) { load() }
 
-    Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+    Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp).testTag("listen_root")) {
         Spacer(Modifier.height(40.dp))
-        Text(stringResource(R.string.listen_reciters), style = MaterialTheme.typography.headlineMedium, color = c.gold)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (onBack != null) {
+                Icon(
+                    painterResource(AnisIcons.Back),
+                    contentDescription = stringResource(R.string.back),
+                    tint = AnisTheme.colors.textSecondary,
+                    modifier = Modifier.size(24.dp).clickable(onClick = onBack).testTag("listen_back")
+                )
+                Spacer(Modifier.size(12.dp))
+            }
+            Text(stringResource(R.string.listen_reciters), style = MaterialTheme.typography.headlineMedium, color = c.gold)
+        }
         Spacer(Modifier.height(12.dp))
 
         // Player
@@ -130,11 +135,11 @@ fun ListeningScreen(app: AnisApp, playback: PlaybackState) {
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    ActionButton(Icons.Rounded.List, stringResource(R.string.listen_queue), "listen_queue") {
+                    ActionButton(AnisIcons.Queue, stringResource(R.string.listen_queue), "listen_queue") {
                         message = context.getString(R.string.listen_queue) + ": " + playback.queue.size
                     }
                     ActionButton(
-                        if (favourites.contains(currentSurah(playback))) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                        if (favourites.contains(currentSurah(playback))) AnisIcons.HeartFilled else AnisIcons.Heart,
                         stringResource(R.string.listen_favourite),
                         "listen_favourite"
                     ) {
@@ -144,10 +149,10 @@ fun ListeningScreen(app: AnisApp, playback: PlaybackState) {
                             favourites = app.favourites()
                         }
                     }
-                    ActionButton(Icons.Rounded.CloudDownload, stringResource(R.string.listen_download), "listen_download") {
+                    ActionButton(AnisIcons.Download, stringResource(R.string.listen_download), "listen_download") {
                         message = context.getString(R.string.listen_download_started)
                     }
-                    ActionButton(Icons.Rounded.Share, stringResource(R.string.listen_share), "listen_share") {
+                    ActionButton(AnisIcons.Share, stringResource(R.string.listen_share), "listen_share") {
                         val text = context.getString(
                             R.string.listen_share_text,
                             playback.title.ifBlank { appName },
@@ -170,8 +175,7 @@ fun ListeningScreen(app: AnisApp, playback: PlaybackState) {
                         .testTag("listen_play_pause"),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        if (playback.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                    Icon(painterResource(if (playback.isPlaying) AnisIcons.Pause else AnisIcons.Play),
                         contentDescription = stringResource(if (playback.isPlaying) R.string.listen_pause else R.string.listen_play),
                         tint = c.gold
                     )
@@ -265,11 +269,11 @@ private fun currentSurah(playback: PlaybackState): Int =
     playback.queue.getOrNull(playback.index)?.surahNumber ?: 0
 
 @Composable
-private fun ActionButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, tag: String, onClick: () -> Unit) {
+private fun ActionButton(@androidx.annotation.DrawableRes icon: Int, label: String, tag: String, onClick: () -> Unit) {
     val c = AnisTheme.colors
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         IconButton(onClick = onClick, modifier = Modifier.testTag(tag)) {
-            Icon(icon, contentDescription = label, tint = c.textPrimary)
+            Icon(painterResource(icon), contentDescription = label, tint = c.textPrimary)
         }
         Text(label, fontSize = 10.sp, color = c.textSecondary, maxLines = 1)
     }

@@ -52,7 +52,7 @@ class SmallAndLandscapeRenderTest {
         rule.onNodeWithTag("nav_azkar").performClick()
         waitFor("azkar_root")
         shot("azkar-ar-small.png")
-        rule.onNodeWithTag("nav_prayer").performClick()
+        rule.openPrayerFromHome()
         waitFor("prayer_root")
         shot("prayer-ar-small.png")
     }
@@ -63,7 +63,7 @@ class SmallAndLandscapeRenderTest {
         seed()
         waitFor("home_root")
         shot("home-en-landscape.png")
-        rule.onNodeWithTag("nav_prayer").performClick()
+        rule.openPrayerFromHome()
         waitFor("prayer_root")
         shot("prayer-en-landscape.png")
         rule.onNodeWithTag("nav_azkar").performClick()
