@@ -44,6 +44,7 @@ import com.anis.app.R
 import com.anis.app.core.DhikrCounter
 import com.anis.app.data.adhkar.AdhkarCategories
 import com.anis.app.data.adhkar.Dhikr
+import com.anis.app.ui.components.BottomContentPadding
 import com.anis.app.ui.components.GlassCard
 import com.anis.app.core.toArabicDigits
 import com.anis.app.ui.theme.AnisTheme
@@ -205,6 +206,7 @@ fun AzkarScreen(app: AnisApp) {
                                         contentDescription = stringResource(R.string.azkar_reset),
                                         modifier = Modifier.size(15.dp)
                                     )
+        Spacer(Modifier.height(BottomContentPadding))
                                 }
                             }
                         }

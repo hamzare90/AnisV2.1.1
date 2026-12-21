@@ -54,6 +54,7 @@ import com.anis.app.data.Track
 import com.anis.app.data.quran.Ayah
 import com.anis.app.data.quran.QuranRepository
 import com.anis.app.data.settings.UserSettings
+import com.anis.app.ui.components.BottomContentPadding
 import com.anis.app.ui.components.GlassCard
 import com.anis.app.ui.components.SectionTitle
 import com.anis.app.ui.theme.AnisTheme
@@ -371,6 +372,7 @@ private fun SurahReader(app: AnisApp, surah: Int, onBack: () -> Unit) {
                                     .clickable { scope.launch { app.settings.toggleBookmark(ayah.number) } }
                                     .testTag("quran_bookmark_${ayah.number}")
                             )
+        Spacer(Modifier.height(BottomContentPadding))
                         }
                     }
                 }

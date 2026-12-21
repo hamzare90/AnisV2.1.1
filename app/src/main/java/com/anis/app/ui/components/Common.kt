@@ -25,6 +25,12 @@ import androidx.compose.ui.unit.sp
 import com.anis.app.ui.theme.AnisTheme
 
 /**
+ * How much room a scrolling screen leaves under its last card: the floating bar, the system navigation
+ * inset and a gap. Without it the last card sits half under the bar at rest and is cut through its text.
+ */
+val BottomContentPadding = 132.dp
+
+/**
  * The card every screen builds on: one radius, one padding, and real glass over the patterned ground,
  * so a stack of cards reads as panes over the app's ground rather than as boxes drawn on a colour.
  */

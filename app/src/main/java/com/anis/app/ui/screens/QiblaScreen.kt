@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.anis.app.AnisApp
 import com.anis.app.R
+import com.anis.app.ui.components.BottomContentPadding
 import com.anis.app.core.Qibla
 import com.anis.app.data.settings.UserSettings
 import com.anis.app.ui.theme.AnisTheme
@@ -106,7 +107,7 @@ fun QiblaScreen(app: AnisApp, onBack: () -> Unit) {
             fontSize = 12.sp,
             color = c.textSecondary
         )
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(BottomContentPadding))
 
         if (bearing == null) {
             Text(stringResource(R.string.qibla_needs_location), color = c.textSecondary)

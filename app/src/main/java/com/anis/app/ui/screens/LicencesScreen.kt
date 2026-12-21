@@ -27,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.anis.app.R
+import com.anis.app.ui.components.BottomContentPadding
 import com.anis.app.core.LicenceEntry
 import com.anis.app.core.Licences
 import com.anis.app.core.rememberIsArabic
@@ -80,7 +81,7 @@ fun LicencesScreen(onBack: () -> Unit) {
             }
             Spacer(Modifier.height(10.dp))
         }
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(BottomContentPadding))
     }
 }
 

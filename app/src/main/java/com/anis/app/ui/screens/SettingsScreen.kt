@@ -37,6 +37,7 @@ import com.anis.app.R
 import com.anis.app.core.Prayer
 import com.anis.app.core.PrayerMethods
 import com.anis.app.data.settings.UserSettings
+import com.anis.app.ui.components.BottomContentPadding
 import com.anis.app.ui.components.GlassCard
 import com.anis.app.ui.components.SectionTitle
 import com.anis.app.ui.theme.AnisTheme
@@ -219,6 +220,6 @@ fun SettingsScreen(
                 Text(stringResource(R.string.settings_credit_recitations), fontSize = 12.sp, color = c.textSecondary)
             }
         }
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(BottomContentPadding))
     }
 }

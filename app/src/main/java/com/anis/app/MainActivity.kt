@@ -225,7 +225,7 @@ private fun AnisRoot(
             modifier = Modifier
                 .align(androidx.compose.ui.Alignment.BottomCenter)
                 .fillMaxWidth()
-                .height(28.dp)
+                .height(52.dp)
                 .padding(bottom = navBottom)
                 .background(
                     androidx.compose.ui.graphics.Brush.verticalGradient(

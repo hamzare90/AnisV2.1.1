@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.anis.app.AppScreen
 import com.anis.app.R
+import com.anis.app.ui.components.BottomContentPadding
 import com.anis.app.ui.components.GlassCard
 import com.anis.app.ui.components.SectionTitle
 import com.anis.app.ui.icons.AnisIcon
@@ -73,7 +74,7 @@ fun MoreScreen(onOpen: (AppScreen) -> Unit) {
         SectionTitle(stringResource(R.string.more_app))
         MoreRow(AppScreen.SETTINGS, AnisIcons.Settings, R.string.settings_title, R.string.more_settings_sub, onOpen)
 
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(BottomContentPadding))
     }
 }
 

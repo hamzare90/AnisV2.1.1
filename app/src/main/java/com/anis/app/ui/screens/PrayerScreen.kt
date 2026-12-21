@@ -62,6 +62,7 @@ import com.anis.app.core.toArabicDigits
 import com.anis.app.core.toClock
 import com.anis.app.data.prayer.PlaceResult
 import com.anis.app.data.prayer.PrayerTimes
+import com.anis.app.ui.components.BottomContentPadding
 import com.anis.app.ui.components.GlassCard
 import com.anis.app.ui.components.SectionTitle
 import com.anis.app.ui.prayer.PrayerUiState
@@ -206,7 +207,7 @@ fun PrayerScreen(
 
             OffsetSection(times = times, arabic = arabic, onShift = onShiftOffset, onReset = onResetOffset)
         }
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(BottomContentPadding))
     }
 }
 

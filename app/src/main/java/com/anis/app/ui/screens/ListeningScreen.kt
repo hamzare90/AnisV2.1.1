@@ -47,6 +47,7 @@ import com.anis.app.audio.PlaybackState
 import com.anis.app.data.Reciter
 import com.anis.app.data.SurahNames
 import com.anis.app.data.Track
+import com.anis.app.ui.components.BottomContentPadding
 import com.anis.app.ui.components.GlassCard
 import com.anis.app.ui.components.SectionTitle
 import com.anis.app.ui.theme.AnisTheme
@@ -198,7 +199,10 @@ fun ListeningScreen(app: AnisApp, playback: PlaybackState, onBack: (() -> Unit)?
                 Text(stringResource(R.string.listen_offline_hint), fontSize = 12.sp, color = c.textSecondary)
                 TextButton(onClick = { scope.launch { load() } }) { Text(stringResource(R.string.listen_retry)) }
             }
-            else -> LazyColumn(modifier = Modifier.fillMaxSize().testTag("listen_reciter_list")) {
+            else -> LazyColumn(
+                modifier = Modifier.fillMaxSize().testTag("listen_reciter_list"),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = BottomContentPadding)
+            ) {
                 items(reciters, key = { it.id }) { reciter ->
                     Row(
                         modifier = Modifier

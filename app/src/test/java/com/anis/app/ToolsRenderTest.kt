@@ -46,6 +46,20 @@ class ToolsRenderTest {
     }
 
     @Test
+    fun theShellScreens() {
+        val app = rule.activity.application as AnisApp
+        runBlocking { app.settings.setLocation(33.5731, -7.5898, "الدار البيضاء") }
+        rule.waitForTag("home_root")
+        shot("home-ar-dark-shell.png")
+        rule.onNodeWithTag("nav_more").performClick()
+        rule.waitForTag("more_root")
+        shot("more-ar.png")
+        rule.onNodeWithTag("nav_quran").performClick()
+        rule.waitForTag("quran_root")
+        shot("quran-index-ar.png")
+    }
+
+    @Test
     fun tasbihQiblaHijriAndSettings() {
         val app = rule.activity.application as AnisApp
         runBlocking {

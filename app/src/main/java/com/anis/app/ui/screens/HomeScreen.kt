@@ -42,6 +42,7 @@ import com.anis.app.core.Prayer
 import com.anis.app.core.PrayerTimeEntry
 import com.anis.app.core.toClock
 import com.anis.app.data.prayer.PrayerTimes
+import com.anis.app.ui.components.BottomContentPadding
 import com.anis.app.ui.components.GlassCard
 import com.anis.app.ui.components.SectionTitle
 import com.anis.app.ui.home.HomeUiState
@@ -261,7 +262,7 @@ fun HomeScreen(
                 }
             }
         }
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(BottomContentPadding))
     }
 }
 

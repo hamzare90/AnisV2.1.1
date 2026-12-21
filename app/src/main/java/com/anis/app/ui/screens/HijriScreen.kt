@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.anis.app.AnisApp
 import com.anis.app.R
+import com.anis.app.ui.components.BottomContentPadding
 import com.anis.app.core.Hijri
 import com.anis.app.core.toArabicDigits
 import com.anis.app.data.settings.UserSettings
@@ -211,5 +212,6 @@ fun HijriScreen(app: AnisApp, onBack: () -> Unit) {
             // algorithm pushes the day number to the end and it reads "Rajab 1448 AH 10".
             style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
         )
+        Spacer(Modifier.height(BottomContentPadding))
     }
 }

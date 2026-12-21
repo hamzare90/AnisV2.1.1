@@ -33,6 +33,7 @@ import com.anis.app.AnisApp
 import com.anis.app.R
 import com.anis.app.audio.PlaybackState
 import com.anis.app.data.SurahNames
+import com.anis.app.ui.components.BottomContentPadding
 import com.anis.app.ui.components.GlassCard
 import com.anis.app.ui.components.SectionTitle
 import com.anis.app.ui.theme.AnisTheme
@@ -91,6 +92,6 @@ fun LibraryScreen(
                 }
             }
         }
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(BottomContentPadding))
     }
 }

@@ -58,6 +58,10 @@ class LightModeRenderTest {
         rule.waitForTag("more_root")
         shot("more-ar-light.png")
 
+        rule.onNodeWithTag("nav_quran").performClick()
+        rule.waitForTag("quran_root")
+        shot("quran-index-ar-light.png")
+
         rule.openPrayerFromHome()
         shot("prayer-ar-light.png")
         rule.onNodeWithTag("prayer_root").performTouchInput { swipeUp() }

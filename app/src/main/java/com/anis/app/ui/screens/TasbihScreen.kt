@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.anis.app.AnisApp
 import com.anis.app.R
+import com.anis.app.ui.components.BottomContentPadding
 import com.anis.app.core.toArabicDigits
 import com.anis.app.data.settings.UserSettings
 import com.anis.app.ui.theme.AnisTheme
@@ -134,7 +135,7 @@ fun TasbihScreen(app: AnisApp, onBack: () -> Unit) {
                 Image(anisPainter(AnisIcons.Refresh), contentDescription = stringResource(R.string.tasbih_reset), modifier = Modifier.size(18.dp))
             }
         }
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(BottomContentPadding))
 
         Box(
             modifier = Modifier
