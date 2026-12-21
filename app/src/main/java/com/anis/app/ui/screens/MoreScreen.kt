@@ -1,5 +1,6 @@
 package com.anis.app.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,7 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -32,7 +31,9 @@ import com.anis.app.AppScreen
 import com.anis.app.R
 import com.anis.app.ui.components.GlassCard
 import com.anis.app.ui.components.SectionTitle
+import com.anis.app.ui.icons.AnisIcon
 import com.anis.app.ui.icons.AnisIcons
+import com.anis.app.ui.icons.anisPainter
 import com.anis.app.ui.theme.AnisTheme
 
 /**
@@ -80,7 +81,7 @@ fun MoreScreen(onOpen: (AppScreen) -> Unit) {
 @Composable
 private fun MoreRow(
     screen: AppScreen,
-    @androidx.annotation.DrawableRes icon: Int,
+    icon: AnisIcon,
     title: Int,
     subtitle: Int,
     onOpen: (AppScreen) -> Unit
@@ -96,7 +97,7 @@ private fun MoreRow(
             Box(
                 modifier = Modifier.size(38.dp).clip(CircleShape).background(c.purpleDeep),
                 contentAlignment = Alignment.Center
-            ) { Icon(painterResource(icon), contentDescription = null, tint = c.gold, modifier = Modifier.size(20.dp)) }
+            ) { Image(anisPainter(icon), contentDescription = null, modifier = Modifier.size(20.dp)) }
             Spacer(Modifier.size(12.dp))
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
                 Text(stringResource(title), style = MaterialTheme.typography.titleMedium, color = c.textPrimary)

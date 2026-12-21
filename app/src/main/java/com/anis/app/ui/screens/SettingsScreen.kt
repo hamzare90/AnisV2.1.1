@@ -1,5 +1,6 @@
 package com.anis.app.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,7 +17,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,6 +43,7 @@ import com.anis.app.ui.theme.AnisTheme
 import kotlinx.coroutines.launch
 import androidx.compose.ui.res.painterResource
 import com.anis.app.ui.icons.AnisIcons
+import com.anis.app.ui.icons.anisPainter
 
 /** Everything the user can change, in one place, including the credits. */
 @Composable
@@ -68,10 +69,9 @@ fun SettingsScreen(
     ) {
         Spacer(Modifier.height(40.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                painter = painterResource(AnisIcons.Back),
+            Image(
+                painter = anisPainter(AnisIcons.Back),
                 contentDescription = stringResource(R.string.quran_back),
-                tint = c.gold,
                 modifier = Modifier.size(24.dp).clickable(onClick = onBack).testTag("settings_back")
             )
             Spacer(Modifier.size(12.dp))
@@ -116,7 +116,7 @@ fun SettingsScreen(
                     color = if (selected) c.gold else c.textPrimary,
                     modifier = Modifier.weight(1f)
                 )
-                if (selected) Icon(painterResource(AnisIcons.Check), contentDescription = null, tint = c.gold, modifier = Modifier.size(18.dp))
+                if (selected) Image(anisPainter(AnisIcons.Check), contentDescription = null, modifier = Modifier.size(18.dp))
             }
         }
         Spacer(Modifier.height(16.dp))
@@ -167,7 +167,7 @@ fun SettingsScreen(
                         .background(if (on) c.purpleDeep else c.surfaceElevated),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (on) Icon(painterResource(AnisIcons.Check), contentDescription = null, tint = c.gold, modifier = Modifier.size(14.dp))
+                    if (on) Image(anisPainter(AnisIcons.Check), contentDescription = null, modifier = Modifier.size(14.dp))
                 }
             }
         }
@@ -201,10 +201,9 @@ fun SettingsScreen(
                     color = c.gold,
                     modifier = Modifier.weight(1f)
                 )
-                Icon(
-                    painterResource(AnisIcons.Chevron),
+                Image(
+                    anisPainter(AnisIcons.Chevron),
                     contentDescription = null,
-                    tint = c.gold,
                     modifier = Modifier.size(20.dp)
                 )
             }

@@ -1,5 +1,6 @@
 package com.anis.app.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -18,7 +19,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -51,6 +51,7 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import androidx.compose.ui.res.painterResource
 import com.anis.app.ui.icons.AnisIcons
+import com.anis.app.ui.icons.anisPainter
 
 /**
  * The adhkar with a tap counter that remembers today's progress and starts fresh the next day.
@@ -181,10 +182,9 @@ fun AzkarScreen(app: AnisApp) {
                                 )
                                 if (done) {
                                     Spacer(Modifier.size(6.dp))
-                                    Icon(
-                                        painterResource(AnisIcons.Check),
+                                    Image(
+                                        anisPainter(AnisIcons.Check),
                                         contentDescription = stringResource(R.string.azkar_done),
-                                        tint = c.gold,
                                         modifier = Modifier.size(18.dp)
                                     )
                                 }
@@ -201,10 +201,9 @@ fun AzkarScreen(app: AnisApp) {
                                         .testTag("azkar_reset_${dhikr.id}"),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(
-                                        painterResource(AnisIcons.Refresh),
+                                    Image(
+                                        anisPainter(AnisIcons.Refresh),
                                         contentDescription = stringResource(R.string.azkar_reset),
-                                        tint = c.textSecondary,
                                         modifier = Modifier.size(15.dp)
                                     )
                                 }

@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -68,7 +69,9 @@ import com.anis.app.ui.theme.AnisTheme
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import androidx.compose.ui.res.painterResource
+import com.anis.app.ui.icons.AnisIcon
 import com.anis.app.ui.icons.AnisIcons
+import com.anis.app.ui.icons.anisPainter
 
 /**
  * Prayer times for the saved location, calculated on the device. With no location saved the screen
@@ -217,7 +220,7 @@ private fun NextPrayerCard(times: PrayerTimes) {
             Box(
                 modifier = Modifier.size(56.dp).clip(CircleShape).background(c.purpleDeep),
                 contentAlignment = Alignment.Center
-            ) { Icon(painterResource(AnisIcons.Prayer), contentDescription = null, tint = c.gold) }
+            ) { Image(anisPainter(AnisIcons.Prayer), contentDescription = null) }
             Spacer(Modifier.height(8.dp))
             Text(stringResource(R.string.prayer_next), fontSize = 12.sp, color = c.textSecondary)
             Text(
@@ -255,7 +258,7 @@ private fun AlarmCard(onGrant: () -> Unit) {
             Box(
                 modifier = Modifier.size(40.dp).clip(CircleShape).background(c.purpleDeep),
                 contentAlignment = Alignment.Center
-            ) { Icon(painterResource(AnisIcons.Alarm), contentDescription = null, tint = c.gold, modifier = Modifier.size(20.dp)) }
+            ) { Image(anisPainter(AnisIcons.Alarm), contentDescription = null, modifier = Modifier.size(20.dp)) }
             Spacer(Modifier.size(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -344,7 +347,7 @@ private fun LocationCard(
                         contentAlignment = Alignment.Center
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(painterResource(AnisIcons.Location), contentDescription = null, tint = c.gold, modifier = Modifier.size(18.dp))
+                            Image(anisPainter(AnisIcons.Location), contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.size(6.dp))
                             Text(
                                 text = if (state.locating) stringResource(R.string.prayer_locating)
@@ -371,10 +374,9 @@ private fun LocationCard(
                     label = { Text(stringResource(R.string.prayer_search_hint)) },
                     singleLine = true,
                     trailingIcon = {
-                        Icon(
-                            painterResource(AnisIcons.Search),
+                        Image(
+                            anisPainter(AnisIcons.Search),
                             contentDescription = null,
-                            tint = c.gold,
                             modifier = Modifier.clickable(onClick = onSearch).testTag("prayer_search_button")
                         )
                     },
@@ -429,10 +431,12 @@ private fun MethodSection(method: String, arabic: Boolean, onMethod: (String) ->
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(18.dp))
-                        .background(if (chosen) c.purpleDeep else c.surfaceElevated)
+                        // The unselected chip is a surface with a hairline, not the elevated tone: on
+                        // the light theme that tone is within a hair of the page and the chip vanishes.
+                        .background(if (chosen) c.purpleDeep else c.surface)
                         .border(
-                            width = if (chosen) 1.dp else 1.dp,
-                            color = if (chosen) c.gold else c.surfaceElevated,
+                            width = 1.dp,
+                            color = if (chosen) c.gold else c.glassBorder,
                             shape = RoundedCornerShape(18.dp)
                         )
                         .clickable { onMethod(key) }
@@ -549,7 +553,7 @@ private fun OffsetSection(
 }
 
 @Composable
-private fun StepButton(@androidx.annotation.DrawableRes icon: Int, tag: String, onClick: () -> Unit) {
+private fun StepButton(icon: AnisIcon, tag: String, onClick: () -> Unit) {
     val c = AnisTheme.colors
     Box(
         modifier = Modifier
@@ -559,7 +563,7 @@ private fun StepButton(@androidx.annotation.DrawableRes icon: Int, tag: String, 
             .clickable(onClick = onClick)
             .testTag(tag),
         contentAlignment = Alignment.Center
-    ) { Icon(painterResource(icon), contentDescription = null, tint = c.gold, modifier = Modifier.size(16.dp)) }
+    ) { Image(anisPainter(icon), contentDescription = null, modifier = Modifier.size(16.dp)) }
 }
 
 /** "+3 د" in Arabic, "+3 min" in English; zero shows as a bare zero so an untouched row reads clean. */

@@ -1,5 +1,6 @@
 package com.anis.app.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -38,6 +38,7 @@ import com.anis.app.ui.components.SectionTitle
 import com.anis.app.ui.theme.AnisTheme
 import androidx.compose.ui.res.painterResource
 import com.anis.app.ui.icons.AnisIcons
+import com.anis.app.ui.icons.anisPainter
 
 @Composable
 fun LibraryScreen(
@@ -60,10 +61,9 @@ fun LibraryScreen(
         Spacer(Modifier.height(40.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (onBack != null) {
-                Icon(
-                    painterResource(AnisIcons.Back),
+                Image(
+                    anisPainter(AnisIcons.Back),
                     contentDescription = stringResource(R.string.back),
-                    tint = c.textSecondary,
                     modifier = Modifier.size(24.dp).clickable(onClick = onBack).testTag("library_back")
                 )
                 Spacer(Modifier.size(12.dp))

@@ -1,6 +1,8 @@
 package com.anis.app.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,7 +50,9 @@ import com.anis.app.ui.theme.AnisTheme
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import androidx.compose.ui.res.painterResource
+import com.anis.app.ui.icons.AnisIcon
 import com.anis.app.ui.icons.AnisIcons
+import com.anis.app.ui.icons.anisPainter
 
 /**
  * Home leads with the prayer that is coming and how long is left, because that is the thing he opens
@@ -130,10 +134,9 @@ fun HomeScreen(
                     .testTag("home_settings"),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    painterResource(AnisIcons.Settings),
+                Image(
+                    anisPainter(AnisIcons.Settings),
                     contentDescription = stringResource(R.string.settings_title),
-                    tint = c.gold,
                     modifier = Modifier.size(20.dp)
                 )
             }
@@ -173,7 +176,7 @@ fun HomeScreen(
                             .testTag("home_continue_play"),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(painterResource(AnisIcons.Play), contentDescription = null, tint = c.gold)
+                        Image(anisPainter(AnisIcons.Play), contentDescription = null)
                     }
                     Spacer(Modifier.size(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
@@ -208,7 +211,10 @@ fun HomeScreen(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(16.dp))
-                        .background(c.surfaceElevated)
+                        // surface, not surfaceElevated: on the light theme the elevated tone is within a
+                        // hair of the page and the chip disappeared. The hairline holds it in both.
+                        .background(c.surface)
+                        .border(1.dp, c.glassBorder, RoundedCornerShape(16.dp))
                         .clickable { onOpenTools(route) }
                         .padding(horizontal = 14.dp, vertical = 8.dp)
                         .testTag("home_tool_$route"),
@@ -275,7 +281,7 @@ private fun NextPrayer(times: PrayerTimes, onOpenPrayer: () -> Unit) {
                 Box(
                     modifier = Modifier.size(44.dp).clip(CircleShape).background(c.purpleDeep),
                     contentAlignment = Alignment.Center
-                ) { Icon(painterResource(AnisIcons.Location), contentDescription = null, tint = c.gold) }
+                ) { Image(anisPainter(AnisIcons.Location), contentDescription = null) }
                 Spacer(Modifier.size(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -299,7 +305,7 @@ private fun NextPrayer(times: PrayerTimes, onOpenPrayer: () -> Unit) {
                 Box(
                     modifier = Modifier.size(44.dp).clip(CircleShape).background(c.purpleDeep),
                     contentAlignment = Alignment.Center
-                ) { Icon(painterResource(AnisIcons.Prayer), contentDescription = null, tint = c.gold) }
+                ) { Image(anisPainter(AnisIcons.Prayer), contentDescription = null) }
                 Spacer(Modifier.size(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -390,7 +396,7 @@ private fun clock(entry: PrayerTimeEntry): String =
 private fun Tile(
     title: String,
     subtitle: String,
-    @androidx.annotation.DrawableRes icon: Int,
+    icon: AnisIcon,
     highlighted: Boolean,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
@@ -406,7 +412,7 @@ private fun Tile(
             .padding(14.dp),
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(painterResource(icon), contentDescription = null, tint = c.gold, modifier = Modifier.size(24.dp))
+        Image(anisPainter(icon), contentDescription = null, modifier = Modifier.size(24.dp))
         Spacer(Modifier.height(8.dp))
         Text(title, style = MaterialTheme.typography.titleMedium, color = c.textPrimary, maxLines = 1)
         Text(subtitle, fontSize = 11.sp, color = c.textSecondary, maxLines = 1)

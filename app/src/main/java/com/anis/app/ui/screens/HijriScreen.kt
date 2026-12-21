@@ -1,5 +1,6 @@
 package com.anis.app.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -47,6 +47,7 @@ import java.time.chrono.HijrahDate
 import java.time.temporal.ChronoField
 import androidx.compose.ui.res.painterResource
 import com.anis.app.ui.icons.AnisIcons
+import com.anis.app.ui.icons.anisPainter
 
 /**
  * The Hijri month as a page: a grid of the month's days with today marked, the Gregorian date under
@@ -81,10 +82,9 @@ fun HijriScreen(app: AnisApp, onBack: () -> Unit) {
     ) {
         Spacer(Modifier.height(40.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                painter = painterResource(AnisIcons.Back),
+            Image(
+                painter = anisPainter(AnisIcons.Back),
                 contentDescription = stringResource(R.string.quran_back),
-                tint = c.gold,
                 modifier = Modifier.size(24.dp).clickable(onClick = onBack).testTag("hijri_back")
             )
             Spacer(Modifier.size(12.dp))

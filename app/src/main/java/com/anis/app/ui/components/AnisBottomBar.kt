@@ -1,6 +1,6 @@
 package com.anis.app.ui.components
 
-import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -31,7 +29,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.anis.app.R
+import com.anis.app.ui.icons.AnisIcon
 import com.anis.app.ui.icons.AnisIcons
+import com.anis.app.ui.icons.anisPainter
 import com.anis.app.ui.theme.AnisTheme
 
 /**
@@ -69,18 +69,18 @@ fun AnisBottomBar(selected: AnisTab, onSelect: (AnisTab) -> Unit, modifier: Modi
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceEvenly
     ) {
-        NavSlot(AnisTab.HOME, AnisIcons.Home, AnisIcons.HomeFilled, R.string.nav_home, selected, onSelect, compact)
-        NavSlot(AnisTab.QURAN, AnisIcons.Quran, AnisIcons.QuranFilled, R.string.nav_quran, selected, onSelect, compact)
-        NavSlot(AnisTab.ADHKAR, AnisIcons.Adhkar, AnisIcons.AdhkarFilled, R.string.nav_azkar, selected, onSelect, compact)
-        NavSlot(AnisTab.MORE, AnisIcons.More, AnisIcons.MoreFilled, R.string.nav_more, selected, onSelect, compact)
+        NavSlot(AnisTab.HOME, AnisIcons.Home, AnisIcons.HomeSolid, R.string.nav_home, selected, onSelect, compact)
+        NavSlot(AnisTab.QURAN, AnisIcons.Quran, AnisIcons.QuranSolid, R.string.nav_quran, selected, onSelect, compact)
+        NavSlot(AnisTab.ADHKAR, AnisIcons.Adhkar, AnisIcons.AdhkarSolid, R.string.nav_azkar, selected, onSelect, compact)
+        NavSlot(AnisTab.MORE, AnisIcons.More, AnisIcons.MoreSolid, R.string.nav_more, selected, onSelect, compact)
     }
 }
 
 @Composable
 private fun NavSlot(
     tab: AnisTab,
-    @DrawableRes icon: Int,
-    @DrawableRes iconSelected: Int,
+    icon: AnisIcon,
+    iconSelected: AnisIcon,
     labelRes: Int,
     selected: AnisTab,
     onSelect: (AnisTab) -> Unit,
@@ -103,10 +103,9 @@ private fun NavSlot(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(
-            painter = painterResource(if (isSelected) iconSelected else icon),
+        Image(
+            painter = anisPainter(if (isSelected) iconSelected else icon),
             contentDescription = null,
-            tint = tint,
             modifier = Modifier.size(if (compact) 21.dp else 24.dp)
         )
         Text(

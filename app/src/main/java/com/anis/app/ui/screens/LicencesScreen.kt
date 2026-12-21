@@ -1,6 +1,7 @@
 package com.anis.app.ui.screens
 
 import android.content.Intent
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +33,7 @@ import com.anis.app.core.rememberIsArabic
 import com.anis.app.ui.theme.AnisTheme
 import androidx.compose.ui.res.painterResource
 import com.anis.app.ui.icons.AnisIcons
+import com.anis.app.ui.icons.anisPainter
 
 /**
  * One row per source: what it is, the licence it is used under, and a tap that opens the licence or the
@@ -56,10 +57,9 @@ fun LicencesScreen(onBack: () -> Unit) {
     ) {
         Spacer(Modifier.height(40.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                painterResource(AnisIcons.Back),
+            Image(
+                anisPainter(AnisIcons.Back),
                 contentDescription = stringResource(R.string.quran_back),
-                tint = c.gold,
                 modifier = Modifier.size(24.dp).clickable(onClick = onBack).testTag("licences_back")
             )
             Spacer(Modifier.size(12.dp))
@@ -107,10 +107,9 @@ private fun LicenceRow(entry: LicenceEntry, name: String, arabic: Boolean, onOpe
                 color = c.textSecondary
             )
         }
-        Icon(
-            painterResource(AnisIcons.Chevron),
+        Image(
+            anisPainter(AnisIcons.Chevron),
             contentDescription = null,
-            tint = c.gold,
             modifier = Modifier.size(18.dp)
         )
     }

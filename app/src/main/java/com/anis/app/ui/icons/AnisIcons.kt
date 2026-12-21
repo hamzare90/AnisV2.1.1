@@ -1,55 +1,67 @@
 package com.anis.app.ui.icons
 
 import androidx.annotation.DrawableRes
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.res.painterResource
 import com.anis.app.R
+import com.anis.app.ui.theme.AnisTheme
 
 /**
  * The one icon family the app draws with.
  *
- * Every icon is a vector in the app itself: a 24dp grid, a 1.7dp stroke, round caps and round joins,
- * and one optical size, so a 16dp icon in a list and a 28dp icon in the bar look like the same hand
- * drew them. The four destinations also have a filled variant, used only for the selected state, so
- * selection reads without colour alone.
+ * Every icon is a vector in the app itself: a 24dp grid, a two-tone gold palette (a cream highlight, a
+ * gold body, a deep amber shadow side) and an ink cut for depth. The four destinations also have a
+ * solid variant, used only for the selected slot, so selection reads as a shape and not only as colour.
  *
- * Nothing here comes from a generic icon font: a stock Material icon beside a Cairo label is a large
- * part of what made the app look like a stock app.
+ * Two colourways ship: the gold-on-dark one and a darker one for the light theme, because the tones are
+ * baked into the vector rather than applied as a tint. A tint would flatten the two tones back into one
+ * flat colour, which is exactly what the family is not. So screens draw these untinted, and pick the
+ * colourway from the theme with [anisPainter].
  */
+class AnisIcon(@DrawableRes val dark: Int, @DrawableRes val light: Int)
+
 object AnisIcons {
-    @DrawableRes val Home = R.drawable.ic_home
-    @DrawableRes val HomeFilled = R.drawable.ic_home_filled
-    @DrawableRes val Quran = R.drawable.ic_quran
-    @DrawableRes val QuranFilled = R.drawable.ic_quran_filled
-    @DrawableRes val Adhkar = R.drawable.ic_adhkar
-    @DrawableRes val AdhkarFilled = R.drawable.ic_adhkar_filled
-    @DrawableRes val More = R.drawable.ic_more
-    @DrawableRes val MoreFilled = R.drawable.ic_more_filled
+    val Home = AnisIcon(R.drawable.ic_g_home, R.drawable.ic_g_light_home)
+    val HomeSolid = AnisIcon(R.drawable.ic_g_home_solid, R.drawable.ic_g_light_home_solid)
+    val Quran = AnisIcon(R.drawable.ic_g_quran, R.drawable.ic_g_light_quran)
+    val QuranSolid = AnisIcon(R.drawable.ic_g_quran_solid, R.drawable.ic_g_light_quran_solid)
+    val Adhkar = AnisIcon(R.drawable.ic_g_adhkar, R.drawable.ic_g_light_adhkar)
+    val AdhkarSolid = AnisIcon(R.drawable.ic_g_adhkar_solid, R.drawable.ic_g_light_adhkar_solid)
+    val More = AnisIcon(R.drawable.ic_g_more, R.drawable.ic_g_light_more)
+    val MoreSolid = AnisIcon(R.drawable.ic_g_more_solid, R.drawable.ic_g_light_more_solid)
 
-    @DrawableRes val Prayer = R.drawable.ic_prayer
-    @DrawableRes val Qibla = R.drawable.ic_qibla
-    @DrawableRes val Tasbih = R.drawable.ic_tasbih
-    @DrawableRes val Calendar = R.drawable.ic_calendar
-    @DrawableRes val Alarm = R.drawable.ic_alarm
-    @DrawableRes val Night = R.drawable.ic_night
+    val Prayer = AnisIcon(R.drawable.ic_g_prayer, R.drawable.ic_g_light_prayer)
+    val Qibla = AnisIcon(R.drawable.ic_g_qibla, R.drawable.ic_g_light_qibla)
+    val Tasbih = AnisIcon(R.drawable.ic_g_tasbih, R.drawable.ic_g_light_tasbih)
+    val Calendar = AnisIcon(R.drawable.ic_g_calendar, R.drawable.ic_g_light_calendar)
+    val Alarm = AnisIcon(R.drawable.ic_g_alarm, R.drawable.ic_g_light_alarm)
+    val Night = AnisIcon(R.drawable.ic_g_night, R.drawable.ic_g_light_night)
 
-    @DrawableRes val Headphones = R.drawable.ic_headphones
-    @DrawableRes val Ambience = R.drawable.ic_ambience
-    @DrawableRes val Play = R.drawable.ic_play
-    @DrawableRes val Pause = R.drawable.ic_pause
-    @DrawableRes val Next = R.drawable.ic_next
-    @DrawableRes val Previous = R.drawable.ic_previous
-    @DrawableRes val Download = R.drawable.ic_download
-    @DrawableRes val Check = R.drawable.ic_check
-    @DrawableRes val Queue = R.drawable.ic_queue
-    @DrawableRes val Heart = R.drawable.ic_heart
-    @DrawableRes val HeartFilled = R.drawable.ic_heart_filled
-    @DrawableRes val Share = R.drawable.ic_share
+    val Headphones = AnisIcon(R.drawable.ic_g_headphones, R.drawable.ic_g_light_headphones)
+    val Ambience = AnisIcon(R.drawable.ic_g_ambience, R.drawable.ic_g_light_ambience)
+    val Play = AnisIcon(R.drawable.ic_g_play, R.drawable.ic_g_light_play)
+    val Pause = AnisIcon(R.drawable.ic_g_pause, R.drawable.ic_g_light_pause)
+    val Next = AnisIcon(R.drawable.ic_g_next, R.drawable.ic_g_light_next)
+    val Previous = AnisIcon(R.drawable.ic_g_previous, R.drawable.ic_g_light_previous)
+    val Download = AnisIcon(R.drawable.ic_g_download, R.drawable.ic_g_light_download)
+    val Check = AnisIcon(R.drawable.ic_g_check, R.drawable.ic_g_light_check)
+    val Queue = AnisIcon(R.drawable.ic_g_queue, R.drawable.ic_g_light_queue)
+    val Heart = AnisIcon(R.drawable.ic_g_heart, R.drawable.ic_g_light_heart)
+    val HeartSolid = AnisIcon(R.drawable.ic_g_heart_solid, R.drawable.ic_g_light_heart_solid)
+    val Share = AnisIcon(R.drawable.ic_g_share, R.drawable.ic_g_light_share)
 
-    @DrawableRes val Settings = R.drawable.ic_settings
-    @DrawableRes val Search = R.drawable.ic_search
-    @DrawableRes val Back = R.drawable.ic_back
-    @DrawableRes val Chevron = R.drawable.ic_chevron
-    @DrawableRes val Location = R.drawable.ic_location
-    @DrawableRes val Plus = R.drawable.ic_plus
-    @DrawableRes val Minus = R.drawable.ic_minus
-    @DrawableRes val Refresh = R.drawable.ic_refresh
+    val Settings = AnisIcon(R.drawable.ic_g_settings, R.drawable.ic_g_light_settings)
+    val Search = AnisIcon(R.drawable.ic_g_search, R.drawable.ic_g_light_search)
+    val Back = AnisIcon(R.drawable.ic_g_back, R.drawable.ic_g_light_back)
+    val Chevron = AnisIcon(R.drawable.ic_g_chevron, R.drawable.ic_g_light_chevron)
+    val Location = AnisIcon(R.drawable.ic_g_location, R.drawable.ic_g_light_location)
+    val Plus = AnisIcon(R.drawable.ic_g_plus, R.drawable.ic_g_light_plus)
+    val Minus = AnisIcon(R.drawable.ic_g_minus, R.drawable.ic_g_light_minus)
+    val Refresh = AnisIcon(R.drawable.ic_g_refresh, R.drawable.ic_g_light_refresh)
 }
+
+/** The colourway that belongs to the current theme. The tones are in the vector, so no tint is used. */
+@Composable
+fun anisPainter(icon: AnisIcon): Painter =
+    painterResource(if (AnisTheme.colors.isDark) icon.dark else icon.light)

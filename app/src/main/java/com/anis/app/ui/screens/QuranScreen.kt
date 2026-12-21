@@ -1,5 +1,6 @@
 package com.anis.app.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -58,7 +59,9 @@ import com.anis.app.ui.components.SectionTitle
 import com.anis.app.ui.theme.AnisTheme
 import kotlinx.coroutines.launch
 import androidx.compose.ui.res.painterResource
+import com.anis.app.ui.icons.AnisIcon
 import com.anis.app.ui.icons.AnisIcons
+import com.anis.app.ui.icons.anisPainter
 
 /**
  * The reader. The text ships inside the app, so this screen works with the radio off; the recitation
@@ -151,7 +154,7 @@ private fun SurahIndex(app: AnisApp, onOpenSurah: (Int, Int) -> Unit) {
             onValueChange = { query = it },
             label = { Text(stringResource(R.string.quran_search_hint)) },
             singleLine = true,
-            trailingIcon = { Icon(painterResource(AnisIcons.Search), contentDescription = null, tint = c.gold) },
+            trailingIcon = { Image(anisPainter(AnisIcons.Search), contentDescription = null) },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { search() }),
             colors = OutlinedTextFieldDefaults.colors(
@@ -285,10 +288,9 @@ private fun SurahReader(app: AnisApp, surah: Int, onBack: () -> Unit) {
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                painter = painterResource(AnisIcons.Back),
+            Image(
+                painter = anisPainter(AnisIcons.Back),
                 contentDescription = stringResource(R.string.quran_back),
-                tint = c.gold,
                 modifier = Modifier.size(24.dp).clickable(onClick = onBack).testTag("quran_back")
             )
             Spacer(Modifier.size(12.dp))
@@ -352,10 +354,9 @@ private fun SurahReader(app: AnisApp, surah: Int, onBack: () -> Unit) {
                                 contentAlignment = Alignment.Center
                             ) { Text(ayah.numberInSurah.toString(), fontSize = 11.sp, color = c.gold) }
                             Spacer(Modifier.weight(1f))
-                            Icon(
-                                painter = painterResource(AnisIcons.Play),
+                            Image(
+                                painter = anisPainter(AnisIcons.Play),
                                 contentDescription = stringResource(R.string.quran_play_ayah),
-                                tint = c.gold,
                                 modifier = Modifier
                                     .size(24.dp)
                                     .clickable {
@@ -364,10 +365,9 @@ private fun SurahReader(app: AnisApp, surah: Int, onBack: () -> Unit) {
                                     }
                                     .testTag("quran_play_${ayah.number}")
                             )
-                            Icon(
-                                painter = painterResource(if (bookmarked) AnisIcons.HeartFilled else AnisIcons.Heart),
+                            Image(
+                                painter = anisPainter(if (bookmarked) AnisIcons.HeartSolid else AnisIcons.Heart),
                                 contentDescription = stringResource(R.string.quran_bookmark),
-                                tint = if (bookmarked) c.gold else c.textSecondary,
                                 modifier = Modifier
                                     .size(22.dp)
                                     .clickable { scope.launch { app.settings.toggleBookmark(ayah.number) } }

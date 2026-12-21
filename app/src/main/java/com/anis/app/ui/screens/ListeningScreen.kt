@@ -1,6 +1,7 @@
 package com.anis.app.ui.screens
 
 import android.content.Intent
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -51,7 +52,9 @@ import com.anis.app.ui.components.SectionTitle
 import com.anis.app.ui.theme.AnisTheme
 import kotlinx.coroutines.launch
 import androidx.compose.ui.res.painterResource
+import com.anis.app.ui.icons.AnisIcon
 import com.anis.app.ui.icons.AnisIcons
+import com.anis.app.ui.icons.anisPainter
 
 private fun formatTime(ms: Long): String {
     val total = (ms / 1000).coerceAtLeast(0)
@@ -88,10 +91,9 @@ fun ListeningScreen(app: AnisApp, playback: PlaybackState, onBack: (() -> Unit)?
         Spacer(Modifier.height(40.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (onBack != null) {
-                Icon(
-                    painterResource(AnisIcons.Back),
+                Image(
+                    anisPainter(AnisIcons.Back),
                     contentDescription = stringResource(R.string.back),
-                    tint = AnisTheme.colors.textSecondary,
                     modifier = Modifier.size(24.dp).clickable(onClick = onBack).testTag("listen_back")
                 )
                 Spacer(Modifier.size(12.dp))
@@ -139,7 +141,7 @@ fun ListeningScreen(app: AnisApp, playback: PlaybackState, onBack: (() -> Unit)?
                         message = context.getString(R.string.listen_queue) + ": " + playback.queue.size
                     }
                     ActionButton(
-                        if (favourites.contains(currentSurah(playback))) AnisIcons.HeartFilled else AnisIcons.Heart,
+                        if (favourites.contains(currentSurah(playback))) AnisIcons.HeartSolid else AnisIcons.Heart,
                         stringResource(R.string.listen_favourite),
                         "listen_favourite"
                     ) {
@@ -175,9 +177,8 @@ fun ListeningScreen(app: AnisApp, playback: PlaybackState, onBack: (() -> Unit)?
                         .testTag("listen_play_pause"),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(painterResource(if (playback.isPlaying) AnisIcons.Pause else AnisIcons.Play),
-                        contentDescription = stringResource(if (playback.isPlaying) R.string.listen_pause else R.string.listen_play),
-                        tint = c.gold
+                    Image(anisPainter(if (playback.isPlaying) AnisIcons.Pause else AnisIcons.Play),
+                        contentDescription = stringResource(if (playback.isPlaying) R.string.listen_pause else R.string.listen_play)
                     )
                 }
                 message?.let {
@@ -269,11 +270,11 @@ private fun currentSurah(playback: PlaybackState): Int =
     playback.queue.getOrNull(playback.index)?.surahNumber ?: 0
 
 @Composable
-private fun ActionButton(@androidx.annotation.DrawableRes icon: Int, label: String, tag: String, onClick: () -> Unit) {
+private fun ActionButton(icon: AnisIcon, label: String, tag: String, onClick: () -> Unit) {
     val c = AnisTheme.colors
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         IconButton(onClick = onClick, modifier = Modifier.testTag(tag)) {
-            Icon(painterResource(icon), contentDescription = label, tint = c.textPrimary)
+            Image(anisPainter(icon), contentDescription = label)
         }
         Text(label, fontSize = 10.sp, color = c.textSecondary, maxLines = 1)
     }
