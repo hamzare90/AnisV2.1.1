@@ -61,6 +61,7 @@ import com.anis.app.ui.icons.anisPainter
 @Composable
 fun QiblaScreen(app: AnisApp, onBack: () -> Unit) {
     val c = AnisTheme.colors
+    val arabic = com.anis.app.core.rememberIsArabic()
     val ctx = LocalContext.current
     val settings by app.settings.settings.collectAsState(initial = UserSettings())
     var heading by remember { mutableStateOf<Float?>(null) }
@@ -139,7 +140,13 @@ fun QiblaScreen(app: AnisApp, onBack: () -> Unit) {
                         textAlign = android.graphics.Paint.Align.CENTER
                         isAntiAlias = true
                     }
-                    listOf("N" to 0f, "E" to 90f, "S" to 180f, "W" to 270f).forEach { (label, deg) ->
+                    // Arabic interface, Arabic dial: ش/ق/ج/غ are the compass letters in Arabic.
+                    val cardinals = if (arabic) {
+                        listOf("ش" to 0f, "ق" to 90f, "ج" to 180f, "غ" to 270f)
+                    } else {
+                        listOf("N" to 0f, "E" to 90f, "S" to 180f, "W" to 270f)
+                    }
+                    cardinals.forEach { (label, deg) ->
                         val rad = Math.toRadians(deg.toDouble() - 90.0)
                         val x = centre.x + ((radius - 54f) * kotlin.math.cos(rad)).toFloat()
                         val y = centre.y + ((radius - 54f) * kotlin.math.sin(rad)).toFloat() + 12f
@@ -151,7 +158,7 @@ fun QiblaScreen(app: AnisApp, onBack: () -> Unit) {
                         centre.x + ((radius - 26f) * kotlin.math.cos(rad)).toFloat(),
                         centre.y + ((radius - 26f) * kotlin.math.sin(rad)).toFloat()
                     )
-                    drawCircle(color = Color(0xFFD9B45B), radius = 12f, center = marker)
+                    drawCircle(color = Color(0xFFD9B45B), radius = 8f, center = marker)
                     drawLine(
                         color = Color(0xFFD9B45B),
                         start = centre,
@@ -164,9 +171,9 @@ fun QiblaScreen(app: AnisApp, onBack: () -> Unit) {
                     val len = kotlin.math.hypot(dx, dy).coerceAtLeast(0.001f)
                     val ux = dx / len
                     val uy = dy / len
-                    val tip = Offset(marker.x + ux * 12f, marker.y + uy * 12f)
-                    val left = Offset(marker.x - uy * 11f, marker.y + ux * 11f)
-                    val right = Offset(marker.x + uy * 11f, marker.y - ux * 11f)
+                    val tip = Offset(marker.x + ux * 20f, marker.y + uy * 20f)
+                    val left = Offset(marker.x - uy * 13f, marker.y + ux * 13f)
+                    val right = Offset(marker.x + uy * 13f, marker.y - ux * 13f)
                     drawPath(
                         path = Path().apply {
                             moveTo(tip.x, tip.y)
@@ -177,7 +184,8 @@ fun QiblaScreen(app: AnisApp, onBack: () -> Unit) {
                         color = Color(0xFFD9B45B)
                     )
                 }
-                drawCircle(color = Color(0xFF6C5CE7), radius = 10f, center = centre)
+                // The pivot belongs to the needle, not a violet dot of its own.
+                drawCircle(color = Color(0xFFD9B45B), radius = 10f, center = centre)
             }
         }
 
