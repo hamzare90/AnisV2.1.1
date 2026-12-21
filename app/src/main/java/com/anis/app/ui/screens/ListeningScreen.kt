@@ -59,7 +59,9 @@ import com.anis.app.ui.icons.anisPainter
 
 private fun formatTime(ms: Long): String {
     val total = (ms / 1000).coerceAtLeast(0)
-    return "%02d:%02d".format(total / 60, total % 60)
+    // Locale.ROOT keeps the digits Latin: in an Arabic locale %02d prints Arabic-Indic digits, and
+    // a zero there is a single dot, so "00:00" read as four dots.
+    return String.format(java.util.Locale.ROOT, "%02d:%02d", total / 60, total % 60)
 }
 
 @Composable

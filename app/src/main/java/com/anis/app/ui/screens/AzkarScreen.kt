@@ -170,8 +170,9 @@ fun AzkarScreen(app: AnisApp) {
                                 )
                                 Spacer(Modifier.size(10.dp))
                                 Text(
-                                    text = if (arabic) "${count.toArabicDigits()} / ${dhikr.count.toArabicDigits()}"
-                                    else "$count / ${dhikr.count}",
+                                    // Latin digits: the Arabic-Indic zero is a single dot, so "٠ / ٠"
+                                    // reads as two dots and the counter looks empty.
+                                    text = "$count / ${dhikr.count}",
                                     fontSize = 12.sp,
                                     color = if (done) c.gold else c.textSecondary,
                                     // Left to right, or "0 / 3" reads as "3 / 0" in Arabic.

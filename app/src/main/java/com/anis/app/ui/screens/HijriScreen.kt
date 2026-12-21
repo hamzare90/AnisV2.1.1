@@ -153,7 +153,9 @@ fun HijriScreen(app: AnisApp, onBack: () -> Unit) {
                             modifier = Modifier
                                 .size(40.dp)
                                 .clip(CircleShape)
-                                .background(if (isToday) c.purpleDeep else c.surface.copy(alpha = 0f))
+                                // Every day gets a surface, not only today: over the patterned ground a
+                                // bare number reads as noise rather than as a cell of a grid.
+                                .background(if (isToday) c.purpleDeep else c.surface.copy(alpha = if (c.isDark) 0.60f else 0.92f))
                                 .testTag("hijri_day_$thisDay"),
                             contentAlignment = Alignment.Center
                         ) {

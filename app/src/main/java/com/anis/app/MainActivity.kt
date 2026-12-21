@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.BackHandler
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -156,7 +157,22 @@ private fun AnisRoot(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(bottom = barHeight + navBottom + 16.dp),
+                .padding(bottom = barHeight + navBottom + 16.dp)
+                // The fade is drawn by the viewport itself, at its own bottom edge: as a sibling it
+                // needed the same padding expression twice and drifted off the cut line.
+                .drawWithContent {
+                    drawContent()
+                    val fade = 56.dp.toPx()
+                    drawRect(
+                        brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                            listOf(androidx.compose.ui.graphics.Color.Transparent, colours.backgroundBottom),
+                            startY = size.height - fade,
+                            endY = size.height
+                        ),
+                        topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - fade),
+                        size = androidx.compose.ui.geometry.Size(size.width, fade)
+                    )
+                },
             contentAlignment = androidx.compose.ui.Alignment.TopCenter
         ) {
         Box(modifier = Modifier.fillMaxHeight().widthIn(max = 720.dp)) {
@@ -221,21 +237,6 @@ private fun AnisRoot(
         // Content scrolls to just above the bar, but on first paint a card can still be sliced by the
         // viewport edge. This fade turns that hard slice into a dissolve into the ground, and it takes
         // no pointer input so nothing under it stops being tappable.
-        Box(
-            modifier = Modifier
-                .align(androidx.compose.ui.Alignment.BottomCenter)
-                .fillMaxWidth()
-                .height(52.dp)
-                .padding(bottom = navBottom)
-                .background(
-                    androidx.compose.ui.graphics.Brush.verticalGradient(
-                        listOf(
-                            androidx.compose.ui.graphics.Color.Transparent,
-                            colours.backgroundBottom
-                        )
-                    )
-                )
-        )
         AnisBottomBar(
             selected = selectedTab,
             onSelect = onTab,
