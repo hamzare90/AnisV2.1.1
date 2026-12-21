@@ -41,7 +41,7 @@ import androidx.compose.ui.unit.sp
 import com.anis.app.AnisApp
 import com.anis.app.R
 import com.anis.app.ui.components.BottomContentPadding
-import com.anis.app.core.toArabicDigits
+
 import com.anis.app.data.settings.UserSettings
 import com.anis.app.ui.theme.AnisTheme
 import kotlinx.coroutines.launch
@@ -62,13 +62,14 @@ fun TasbihScreen(app: AnisApp, onBack: () -> Unit) {
     var cycle by remember { mutableStateOf(33) }
     var inCycle by remember { mutableStateOf(0) }
     val total = settings.tasbihCount
-    val arabic = com.anis.app.core.rememberIsArabic()
 
     /**
-     * One rule for Arabic screens: a count, a total or a date is written in Arabic-Indic digits.
+     * Counters print Latin digits. Arabic-Indic zero is a single dot: at 96sp the big counter read
+     * as a square block, and "المجموع اليوم: ٠" read as a label with nothing after it. Dates keep
+     * Arabic-Indic digits; counts do not.
      * Clock times stay Latin, because Cairo draws the Arabic zero as a dot inside a time.
      */
-    fun digits(value: Int): String = if (arabic) value.toArabicDigits() else value.toString()
+    fun digits(value: Int): String = value.toString()
 
     fun tick() {
         inCycle = (inCycle + 1) % cycle

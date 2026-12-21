@@ -56,7 +56,9 @@ object Licences {
             noteEn = "Cairo · Amiri · Amiri Quran — licence text shipped in the app"
         ),
         LicenceEntry(
-            nameAr = "Jetpack Compose وAndroidX",
+            // A middle dot, not the Arabic "و": a waw between two Latin runs renders as one word
+            // ("AndroidXg Jetpack Compose" on screen).
+            nameAr = "Jetpack Compose · AndroidX",
             nameEn = "Jetpack Compose and AndroidX",
             licence = "Apache 2.0",
             url = "https://developer.android.com/jetpack/androidx"

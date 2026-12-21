@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -220,8 +221,13 @@ private fun SurahIndex(app: AnisApp, onOpenSurah: (Int, Int) -> Unit) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 52.dp)
+                            .padding(vertical = 4.dp)
+                            // Each surah on its own surface: without one the index was 114 lines of
+                            // text floating on the ground, with nothing to say where a row ended.
+                            .background(c.surfaceElevated, MaterialTheme.shapes.large)
                             .clickable { onOpenSurah(number, 1) }
+                            .padding(horizontal = 14.dp, vertical = 12.dp)
+                            .heightIn(min = 40.dp)
                             .testTag("quran_surah_$number"),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -239,7 +245,10 @@ private fun SurahIndex(app: AnisApp, onOpenSurah: (Int, Int) -> Unit) {
                         Text(
                             text = counts.getOrNull(number - 1)?.let { "$it" } ?: "",
                             fontSize = 12.sp,
-                            color = c.textSecondary
+                            color = c.textSecondary,
+                            // Fixed column, so the counts line up instead of hugging the edge.
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.widthIn(min = 34.dp)
                         )
                     }
                 }
@@ -334,13 +343,15 @@ private fun SurahReader(app: AnisApp, surah: Int, onBack: () -> Unit) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 10.dp)
+                            .padding(vertical = 8.dp, horizontal = 2.dp)
                             .testTag("quran_ayah_${ayah.number}")
                     ) {
                         Text(
                             text = ayah.text,
-                            style = com.anis.app.ui.theme.AnisType.scripture(23),
-                            lineHeight = 54.sp,
+                            // A list row, not a justified mushaf line: 2.0x line height left a band of
+                            // empty space above and below every single-line ayah. 1.55x keeps the
+                            // diacritics clear without the gap.
+                            style = com.anis.app.ui.theme.AnisType.scripture(23).copy(lineHeight = 36.sp),
                             color = c.textPrimary
                         )
                         Row(
@@ -372,10 +383,12 @@ private fun SurahReader(app: AnisApp, surah: Int, onBack: () -> Unit) {
                                     .clickable { scope.launch { app.settings.toggleBookmark(ayah.number) } }
                                     .testTag("quran_bookmark_${ayah.number}")
                             )
-        Spacer(Modifier.height(BottomContentPadding))
                         }
                     }
                 }
+                // The bottom padding belongs to the list, not to every row: inside the ayah Row it
+                // added 132dp to each of them, which is what the empty bands were.
+                item { Spacer(Modifier.height(BottomContentPadding)) }
             }
         }
     }

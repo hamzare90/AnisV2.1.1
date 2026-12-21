@@ -170,18 +170,29 @@ fun ListeningScreen(app: AnisApp, playback: PlaybackState, onBack: (() -> Unit)?
                         context.startActivity(Intent.createChooser(intent, context.getString(R.string.listen_share)))
                     }
                 }
-                Spacer(Modifier.height(6.dp))
-                Box(
+                Spacer(Modifier.height(10.dp))
+                // A full-width pill instead of a 56dp circle parked in one corner: the circle left the
+                // bottom third of the card as an empty band.
+                Row(
                     modifier = Modifier
-                        .size(56.dp)
-                        .clip(CircleShape)
+                        .fillMaxWidth()
+                        .height(52.dp)
+                        .clip(MaterialTheme.shapes.large)
                         .background(c.purpleDeep)
                         .clickable { PlayerHolder.toggle() }
                         .testTag("listen_play_pause"),
-                    contentAlignment = Alignment.Center
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Image(anisPainter(if (playback.isPlaying) AnisIcons.Pause else AnisIcons.Play),
-                        contentDescription = stringResource(if (playback.isPlaying) R.string.listen_pause else R.string.listen_play)
+                        contentDescription = stringResource(if (playback.isPlaying) R.string.listen_pause else R.string.listen_play),
+                        modifier = Modifier.size(26.dp)
+                    )
+                    Spacer(Modifier.size(10.dp))
+                    Text(
+                        text = stringResource(if (playback.isPlaying) R.string.listen_pause else R.string.listen_play),
+                        fontSize = 15.sp,
+                        color = c.gold
                     )
                 }
                 message?.let {

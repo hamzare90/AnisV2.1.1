@@ -110,8 +110,9 @@ fun HijriScreen(app: AnisApp, onBack: () -> Unit) {
                 )
                 Text(
                     text = if (arabic) Hijri.gregorianAr(today) else Hijri.gregorianEn(today),
-                    fontSize = 11.sp,
-                    color = c.textSecondary,
+                    fontSize = 12.sp,
+                    // textSecondary was too close to the ground to read at this size in dark mode.
+                    color = c.textPrimary.copy(alpha = 0.78f),
                     modifier = Modifier.testTag("hijri_gregorian")
                 )
             }
