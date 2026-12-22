@@ -22,6 +22,22 @@ jobs:
           echo "ANDROID_HOME=$ANDROID_HOME"
           ls "$ANDROID_HOME/platforms" || true
 
+      - name: Install the Android SDK packages compileSdk 37 needs
+        run: |
+          set -euo pipefail
+          # The runner's bundled cmdline-tools are too old to parse the current SDK repository XML
+          # (they fail with "Failed to find package 'platforms;android-37'"), so fetch the current
+          # tools first and install with those.
+          curl -fsSL -o /tmp/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux_latest.zip
+          rm -rf "$HOME/cmdline-tools-unpacked"
+          unzip -q -o /tmp/cmdline-tools.zip -d "$HOME/cmdline-tools-unpacked"
+          rm -rf "$ANDROID_HOME/cmdline-tools/latest"
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          mv "$HOME/cmdline-tools-unpacked/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          yes | "$SDKMANAGER" "platforms;android-37.0" "build-tools;37.0.0" "platform-tools"
+
       - name: Make gradle executable
         run: chmod +x ./gradlew
 
