@@ -35,6 +35,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -92,7 +93,6 @@ private fun SurahIndex(app: AnisApp, onOpenSurah: (Int, Int) -> Unit) {
     var loading by remember { mutableStateOf(true) }
     var failed by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
-    var results by remember { mutableStateOf<List<Ayah>>(emptyList()) }
 
     LaunchedEffect(Unit) {
         runCatching { app.quranRepo.ayahCounts() }
@@ -101,13 +101,9 @@ private fun SurahIndex(app: AnisApp, onOpenSurah: (Int, Int) -> Unit) {
         loading = false
     }
 
-    fun search() {
-        if (query.isBlank()) {
-            results = emptyList()
-            return
-        }
-        scope.launch { results = app.quranRepo.search(query.trim()) }
-    }
+    // Typing is the search: the pager below re-reads the text, so the keyboard's search key only
+    // needs to put the keyboard away.
+    fun search() = Unit
 
     Column(
         modifier = Modifier
@@ -187,12 +183,28 @@ private fun SurahIndex(app: AnisApp, onOpenSurah: (Int, Int) -> Unit) {
                 }) { Text(stringResource(R.string.listen_retry)) }
             }
             query.isNotBlank() -> {
-                if (results.isEmpty()) {
+                // Results are paged: a common word matches hundreds of ayahs, and the list should
+                // build the ones on screen, not all of them.
+                val pager = remember(query) {
+                    androidx.paging.Pager(
+                        config = androidx.paging.PagingConfig(
+                            pageSize = 20,
+                            prefetchDistance = 10,
+                            enablePlaceholders = false
+                        ),
+                        pagingSourceFactory = {
+                            com.anis.app.data.quran.QuranSearchPagingSource(app.quranRepo, query.trim())
+                        }
+                    )
+                }
+                val found = pager.flow.collectAsLazyPagingItems()
+                if (found.loadState.refresh is androidx.paging.LoadState.NotLoading && found.itemCount == 0) {
                     Text(stringResource(R.string.quran_no_results), color = c.textSecondary)
                 } else {
                     SectionTitle(stringResource(R.string.quran_results))
                     LazyColumn(modifier = Modifier.testTag("quran_results")) {
-                        items(results, key = { it.number }) { ayah ->
+                        items(found.itemCount, key = { index -> found.peek(index)?.number ?: index }) { index ->
+                            val ayah = found[index] ?: return@items
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()

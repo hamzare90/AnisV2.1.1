@@ -49,6 +49,16 @@ class QuranRepository(private val assets: AssetManager) {
         return counts.toList()
     }
 
+    /**
+     * Every match in the mushaf, in order. Paged by the caller: the result set for a common word
+     * runs to hundreds of ayahs, which is more than one screen should build at once.
+     */
+    suspend fun searchAll(query: String): List<Ayah> {
+        val needle = query.stripTashkeel()
+        if (needle.length < 2) return emptyList()
+        return all().filter { it.text.stripTashkeel().contains(needle) }
+    }
+
     /** Diacritic-insensitive search over the whole text. */
     suspend fun search(query: String, limit: Int = 40): List<Ayah> {
         val needle = query.stripTashkeel()
