@@ -4,7 +4,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.compose.BackHandler
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -22,9 +21,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -66,34 +66,20 @@ class MainActivity : ComponentActivity() {
                 }
             }
             var dark by remember { mutableStateOf(app.darkTheme) }
-            // One stack is the only source of truth for what is on screen. The bottom bar, the back
-            // gesture and the screens all read and write this, so they cannot disagree.
-            val stack = remember { mutableStateListOf<Dest>(Dest.Tab(AnisTab.HOME)) }
-            val here = stack.last()
+            // Navigation Compose owns what is on screen. The bar, the system back gesture and the
+            // screens all read and write this one controller, so they cannot disagree, and the back
+            // gesture gets the platform's predictive animation instead of a hand-rolled pop.
+            val nav = androidx.navigation.compose.rememberNavController()
             AnisTheme(dark = dark) {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     AnisRoot(
                         app = app,
                         dark = dark,
+                        nav = nav,
                         onToggleTheme = {
                             dark = !dark
                             app.darkTheme = dark
-                        },
-                        here = here,
-                        onTab = { tab ->
-                            // A tab is a root: Home replaces the stack, any other tab sits on Home so
-                            // back from it returns home rather than leaving the app.
-                            stack.clear()
-                            if (tab != AnisTab.HOME) stack.add(Dest.Tab(AnisTab.HOME))
-                            stack.add(Dest.Tab(tab))
-                        },
-                        onPush = { stack.add(it) },
-                        onBack = { if (stack.size > 1) stack.removeAt(stack.lastIndex) },
-                        canGoBack = stack.size > 1,
-                        // A pushed screen belongs to the tab it was opened from: that is the last tab
-                        // left in the stack, which is always there because the stack starts with one.
-                        selectedTab = stack.lastOrNull { it is Dest.Tab }?.let { (it as Dest.Tab).tab }
-                            ?: AnisTab.HOME
+                        }
                     )
                 }
             }
@@ -120,35 +106,58 @@ enum class AppScreen(val key: String, val parentTab: AnisTab) {
     }
 }
 
-/** What is on screen. The stack of these is the app's whole navigation state. */
-sealed interface Dest {
-    data class Tab(val tab: AnisTab) : Dest
-    data class Reader(val surah: Int) : Dest
-    data class Screen(val screen: AppScreen) : Dest
-}
 
 @Composable
 private fun AnisRoot(
     app: AnisApp,
     dark: Boolean,
-    onToggleTheme: () -> Unit,
-    here: Dest,
-    onTab: (AnisTab) -> Unit,
-    onPush: (Dest) -> Unit,
-    onBack: () -> Unit,
-    canGoBack: Boolean,
-    selectedTab: AnisTab
+    nav: androidx.navigation.NavHostController,
+    onToggleTheme: () -> Unit
 ) {
     // The player publishes its own state; nothing here polls it.
     val playback by PlayerHolder.state.collectAsState()
-    // Predictive back: the system asks before it finishes the activity, and every push answers it.
-    BackHandler(enabled = canGoBack) { onBack() }
 
     // The bar floats over the content, so the content is padded by the bar's height plus the system
     // navigation inset: nothing can sit under the gesture bar or the three-button row.
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val barHeight = 72.dp + 32.dp
     val colours = AnisTheme.colors
+
+    // Which slot the bar shows lit: the tab route, or the tab a pushed screen belongs to.
+    val entry by nav.currentBackStackEntryAsState()
+    val route = entry?.destination?.route
+    val selectedTab = when (route) {
+        ROUTE_HOME -> AnisTab.HOME
+        ROUTE_QURAN -> AnisTab.QURAN
+        ROUTE_ADHKAR -> AnisTab.ADHKAR
+        ROUTE_MORE -> AnisTab.MORE
+        ROUTE_SCREEN, ROUTE_READER -> entry?.arguments?.getString("from")
+            ?.let { name -> AnisTab.entries.firstOrNull { it.name == name } }
+            ?: AnisTab.HOME
+        else -> AnisTab.HOME
+    }
+
+    fun onTab(tab: AnisTab) {
+        // A tab is a root: Home is where every other tab sits, so back from a tab returns home
+        // rather than leaving the app.
+        val target = when (tab) {
+            AnisTab.HOME -> ROUTE_HOME
+            AnisTab.QURAN -> ROUTE_QURAN
+            AnisTab.ADHKAR -> ROUTE_ADHKAR
+            AnisTab.MORE -> ROUTE_MORE
+        }
+        nav.navigate(target) {
+            popUpTo(ROUTE_HOME) { inclusive = false }
+            launchSingleTop = true
+        }
+    }
+
+    // The originating tab travels in the route: a pushed screen keeps the tab it was opened from
+    // lit, which is what the old hand-rolled stack did.
+    fun push(screen: AppScreen) = nav.navigate("screen/${screen.key}?from=${selectedTab.name}")
+    fun openSurah(surah: Int) = nav.navigate("reader/$surah?from=${selectedTab.name}")
+    val back: () -> Unit = { nav.popBackStack() }
+
     Box(modifier = Modifier.fillMaxSize()) {
         com.anis.app.ui.components.AnisBackground()
         // On a wide or landscape screen the column stops growing at 720dp and stays centred, so a
@@ -175,74 +184,89 @@ private fun AnisRoot(
                 },
             contentAlignment = androidx.compose.ui.Alignment.TopCenter
         ) {
-        Box(modifier = Modifier.fillMaxHeight().widthIn(max = 720.dp)) {
-            when (here) {
-                is Dest.Screen -> when (here.screen) {
-                    AppScreen.PRAYER -> PrayerRoute(app = app)
-                    AppScreen.LISTENING -> ListeningScreen(app = app, playback = playback, onBack = onBack)
-                    AppScreen.LIBRARY -> LibraryScreen(
-                        app = app,
-                        playback = playback,
-                        onOpenListening = { onPush(Dest.Screen(AppScreen.LISTENING)) },
-                        onOpenSurah = { s -> onPush(Dest.Reader(s)) },
-                        onBack = onBack
-                    )
-                    AppScreen.TASBIH -> com.anis.app.ui.screens.TasbihScreen(app = app, onBack = onBack)
-                    AppScreen.QIBLA -> com.anis.app.ui.screens.QiblaScreen(app = app, onBack = onBack)
-                    AppScreen.HIJRI -> com.anis.app.ui.screens.HijriScreen(app = app, onBack = onBack)
-                    AppScreen.SETTINGS -> com.anis.app.ui.screens.SettingsScreen(
-                        app = app,
-                        dark = dark,
-                        onToggleTheme = onToggleTheme,
-                        onBack = onBack,
-                        onOpenLicences = { onPush(Dest.Screen(AppScreen.LICENCES)) }
-                    )
-                    AppScreen.LICENCES -> com.anis.app.ui.screens.LicencesScreen(onBack = onBack)
-                }
-                is Dest.Reader -> com.anis.app.ui.screens.QuranScreen(
-                    app = app,
-                    surah = here.surah.takeIf { it > 0 },
-                    onOpenSurah = { s, _ -> onPush(Dest.Reader(s)) },
-                    onBack = onBack
-                )
-                is Dest.Tab -> when (here.tab) {
-                    AnisTab.HOME -> HomeRoute(
-                    app = app,
-                    playback = playback,
-                    dark = dark,
-                    onToggleTheme = onToggleTheme,
-                        onOpenListening = { onPush(Dest.Screen(AppScreen.LISTENING)) },
-                        onOpenPrayer = { onPush(Dest.Screen(AppScreen.PRAYER)) },
-                        onOpenAzkar = { onTab(AnisTab.ADHKAR) },
-                        onOpenQuran = { onTab(AnisTab.QURAN) },
-                        onOpenTools = { key ->
-                            AppScreen.fromKey(key)?.let { onPush(Dest.Screen(it)) }
-                        },
-                        onOpenSettings = { onPush(Dest.Screen(AppScreen.SETTINGS)) }
-                    )
-                    AnisTab.QURAN -> com.anis.app.ui.screens.QuranScreen(
-                        app = app,
-                        surah = null,
-                        onOpenSurah = { s, _ -> onPush(Dest.Reader(s)) },
-                        onBack = { onTab(AnisTab.HOME) }
-                    )
-                    AnisTab.ADHKAR -> AzkarScreen(app)
-                    AnisTab.MORE -> com.anis.app.ui.screens.MoreScreen(
-                        onOpen = { screen -> onPush(Dest.Screen(screen)) }
-                    )
+            Box(modifier = Modifier.fillMaxHeight().widthIn(max = 720.dp)) {
+                androidx.navigation.compose.NavHost(
+                    navController = nav,
+                    startDestination = ROUTE_HOME,
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    composable(ROUTE_HOME) {
+                        HomeRoute(
+                            app = app,
+                            playback = playback,
+                            dark = dark,
+                            onToggleTheme = onToggleTheme,
+                            onOpenListening = { push(AppScreen.LISTENING) },
+                            onOpenPrayer = { push(AppScreen.PRAYER) },
+                            onOpenAzkar = { onTab(AnisTab.ADHKAR) },
+                            onOpenQuran = { onTab(AnisTab.QURAN) },
+                            onOpenTools = { key -> AppScreen.fromKey(key)?.let { push(it) } },
+                            onOpenSettings = { push(AppScreen.SETTINGS) }
+                        )
+                    }
+                    composable(ROUTE_QURAN) {
+                        com.anis.app.ui.screens.QuranScreen(
+                            app = app,
+                            surah = null,
+                            onOpenSurah = { s, _ -> openSurah(s) },
+                            onBack = { onTab(AnisTab.HOME) }
+                        )
+                    }
+                    composable(ROUTE_ADHKAR) { AzkarScreen(app) }
+                    composable(ROUTE_MORE) {
+                        com.anis.app.ui.screens.MoreScreen(onOpen = { screen -> push(screen) })
+                    }
+                    composable(ROUTE_READER) { readerEntry ->
+                        val surah = readerEntry.arguments?.getString("surah")?.toIntOrNull() ?: 0
+                        com.anis.app.ui.screens.QuranScreen(
+                            app = app,
+                            surah = surah.takeIf { it > 0 },
+                            onOpenSurah = { s, _ -> openSurah(s) },
+                            onBack = back
+                        )
+                    }
+                    composable(ROUTE_SCREEN) { screenEntry ->
+                        when (AppScreen.fromKey(screenEntry.arguments?.getString("key").orEmpty())) {
+                            AppScreen.PRAYER -> PrayerRoute(app = app)
+                            AppScreen.LISTENING -> ListeningScreen(app = app, playback = playback, onBack = back)
+                            AppScreen.LIBRARY -> LibraryScreen(
+                                app = app,
+                                playback = playback,
+                                onOpenListening = { push(AppScreen.LISTENING) },
+                                onOpenSurah = { s -> openSurah(s) },
+                                onBack = back
+                            )
+                            AppScreen.TASBIH -> com.anis.app.ui.screens.TasbihScreen(app = app, onBack = back)
+                            AppScreen.QIBLA -> com.anis.app.ui.screens.QiblaScreen(app = app, onBack = back)
+                            AppScreen.HIJRI -> com.anis.app.ui.screens.HijriScreen(app = app, onBack = back)
+                            AppScreen.SETTINGS -> com.anis.app.ui.screens.SettingsScreen(
+                                app = app,
+                                dark = dark,
+                                onToggleTheme = onToggleTheme,
+                                onBack = back,
+                                onOpenLicences = { push(AppScreen.LICENCES) }
+                            )
+                            AppScreen.LICENCES -> com.anis.app.ui.screens.LicencesScreen(onBack = back)
+                            null -> Unit
+                        }
+                    }
                 }
             }
         }
-        }
-        // Content scrolls to just above the bar, but on first paint a card can still be sliced by the
-        // viewport edge. This fade turns that hard slice into a dissolve into the ground, and it takes
-        // no pointer input so nothing under it stops being tappable.
         AnisBottomBar(
             selected = selectedTab,
-            onSelect = onTab,
+            onSelect = { onTab(it) },
             modifier = Modifier
                 .align(androidx.compose.ui.Alignment.BottomCenter)
                 .padding(bottom = navBottom)
         )
     }
 }
+
+/** Routes. A tab is a root route; a pushed screen carries its key. */
+private const val ROUTE_HOME = "tab/home"
+private const val ROUTE_QURAN = "tab/quran"
+private const val ROUTE_ADHKAR = "tab/adhkar"
+private const val ROUTE_MORE = "tab/more"
+private const val ROUTE_READER = "reader/{surah}?from={from}"
+private const val ROUTE_SCREEN = "screen/{key}?from={from}"
