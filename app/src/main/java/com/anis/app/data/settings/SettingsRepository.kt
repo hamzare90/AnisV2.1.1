@@ -149,6 +149,12 @@ class SettingsRepository(context: Context) {
         prefs[K.ADHKAR_COUNTS] = cleaned + "$id=$count"
     }
 
+    /**
+     * Drops the old bookmark key after its contents have been moved into the database. The database
+     * marker, not this key, decides whether the import has happened.
+     */
+    suspend fun clearLegacyBookmarks() = ds.edit { it.remove(K.BOOKMARKS) }
+
     /** Returns true when the ayah is now bookmarked. */
     suspend fun toggleBookmark(ayahNumber: Int): Boolean {
         var added = false

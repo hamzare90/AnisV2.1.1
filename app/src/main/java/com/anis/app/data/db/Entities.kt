@@ -33,3 +33,13 @@ data class DownloadEntity(
     val bytes: Long,
     val completedAt: Long
 )
+
+/**
+ * One durable fact about the database itself, keyed by name. It holds the migration markers, so a
+ * migration cannot run twice and cannot be undone by the user emptying the table it filled.
+ */
+@Entity(tableName = "meta")
+data class MetaEntity(
+    @PrimaryKey val key: String,
+    val value: String
+)

@@ -93,29 +93,18 @@ class AnisApp : Application() {
     }
 
     /**
-     * Before Room there was one preference key holding the bookmarks as text. They are copied into
-     * the database once, on the first start after the upgrade, and only when the table is still
-     * empty so a second run cannot resurrect something the user removed.
+     * Before Room there was one preference key holding the bookmarks as text. The importer moves them
+     * across once, keyed by a marker in the database itself; see LegacyBookmarkImport for why the
+     * table being empty is not a safe test.
      */
     private suspend fun importLegacyState() {
-        val dao = db.bookmarks()
-        if (dao.count() != 0) return
-        val legacy = settings.settings.first().bookmarks
-        if (legacy.isEmpty()) return
-        val counts = runCatching { quranRepo.ayahCounts() }.getOrNull().orEmpty()
-        fun surahOf(ayahNumber: Int): Int {
-            var seen = 0
-            counts.forEachIndexed { index, inSurah ->
-                seen += inSurah
-                if (ayahNumber <= seen) return index + 1
-            }
-            return 0
-        }
-        val now = System.currentTimeMillis()
-        dao.insertAll(
-            legacy.mapNotNull { it.toIntOrNull() }
-                .map { com.anis.app.data.db.BookmarkEntity(it, surahOf(it), now) }
-        )
+        com.anis.app.data.db.LegacyBookmarkImport(
+            bookmarks = db.bookmarks(),
+            meta = db.meta(),
+            legacyBookmarks = { settings.settings.first().bookmarks },
+            ayahCounts = { quranRepo.ayahCounts() },
+            onImported = { settings.clearLegacyBookmarks() }
+        ).run()
     }
 
     val recitersApi by lazy { Mp3QuranApi() }

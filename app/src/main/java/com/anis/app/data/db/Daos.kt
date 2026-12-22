@@ -61,3 +61,15 @@ interface DownloadDao {
     @Query("DELETE FROM downloads WHERE reciterId = :reciterId AND surah = :surah")
     suspend fun delete(reciterId: String, surah: Int)
 }
+
+@Dao
+interface MetaDao {
+    @Query("SELECT EXISTS(SELECT 1 FROM meta WHERE key = :key)")
+    suspend fun has(key: String): Boolean
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun put(row: MetaEntity)
+
+    @Query("DELETE FROM meta WHERE key = :key")
+    suspend fun remove(key: String)
+}
