@@ -5,7 +5,10 @@ plugins {
 
 android {
     namespace = "com.anis.app"
+    // Compose 1.13.x requires 37.1: the platform package is versioned now (android-37.1), and the
+    // minor part is a separate property. targetSdk is untouched and stays 36.
     compileSdk = 37
+    compileSdkMinor = 1
 
     defaultConfig {
         // The installed id is com.anis.app2. A Galaxy S23 refused the same build under com.anis.app
