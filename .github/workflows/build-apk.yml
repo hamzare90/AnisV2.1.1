@@ -2,7 +2,11 @@ name: Build APK
 
 on:
   push:
-    branches: [ main ]
+    branches:
+      - main
+      # Toolchain branches build too, so a change to the SDK install or the Gradle version is proven
+      # on a runner before it can land on main.
+      - 'toolchain/**'
   workflow_dispatch:
 
 jobs:
