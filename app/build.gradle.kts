@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "com.anis.app"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         // The installed id is com.anis.app2. A Galaxy S23 refused the same build under com.anis.app
@@ -41,8 +41,10 @@ android {
                 // The render tests hold a bitmap per screen. This box has 2 GB and no swap, shared with
                 // the Gradle JVM, so the test JVM gets 900m and a fresh fork every few classes instead
                 // of one long-lived heap: without that the process is killed with SIGKILL mid-run.
-                it.maxHeapSize = "900m"
-                it.forkEvery = 6
+                // Overridable for small machines: CI runs the default, a 2 GB laptop can pass
+                // -PtestHeap=650m -PtestForkEvery=4 and still run the whole suite.
+                it.maxHeapSize = (findProperty("testHeap") as String?) ?: "900m"
+                it.forkEvery = ((findProperty("testForkEvery") as String?) ?: "6").toLong()
             }
         }
     }
