@@ -262,6 +262,7 @@ private fun SurahReader(app: AnisApp, surah: Int, onBack: () -> Unit) {
     val c = AnisTheme.colors
     val scope = rememberCoroutineScope()
     val settings by app.settings.settings.collectAsState(initial = UserSettings())
+    val bookmarks by app.bookmarks().collectAsState(initial = emptySet())
     var ayahs by remember(surah) { mutableStateOf<List<Ayah>>(emptyList()) }
     var loading by remember(surah) { mutableStateOf(true) }
     var failed by remember(surah) { mutableStateOf(false) }
@@ -339,7 +340,7 @@ private fun SurahReader(app: AnisApp, surah: Int, onBack: () -> Unit) {
                     }
                 }
                 items(ayahs, key = { it.number }) { ayah ->
-                    val bookmarked = settings.bookmarks.contains(ayah.number.toString())
+                    val bookmarked = bookmarks.contains(ayah.number)
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -380,7 +381,7 @@ private fun SurahReader(app: AnisApp, surah: Int, onBack: () -> Unit) {
                                 contentDescription = stringResource(R.string.quran_bookmark),
                                 modifier = Modifier
                                     .size(22.dp)
-                                    .clickable { scope.launch { app.settings.toggleBookmark(ayah.number) } }
+                                    .clickable { scope.launch { app.toggleBookmark(ayah.number, surah) } }
                                     .testTag("quran_bookmark_${ayah.number}")
                             )
                         }

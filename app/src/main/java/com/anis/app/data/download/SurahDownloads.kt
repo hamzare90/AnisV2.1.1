@@ -76,7 +76,9 @@ class HttpAudioSource : AudioSource {
 class SurahDownloads(
     private val root: File,
     private val source: AudioSource = HttpAudioSource(),
-    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+    /** Called once a download has landed, so its record can be written to the database. */
+    private val onCompleted: (SurahKey, Long) -> Unit = { _, _ -> }
 ) {
     private val _states = MutableStateFlow<Map<SurahKey, DownloadState>>(emptyMap())
     val states: StateFlow<Map<SurahKey, DownloadState>> = _states.asStateFlow()
@@ -116,6 +118,7 @@ class SurahDownloads(
                 if (target.exists()) target.delete()
                 if (!part.renameTo(target)) throw IOException("could not move the finished file")
                 _states.update { it + (key to DownloadState.Done(written)) }
+                onCompleted(key, written)
             } catch (e: Exception) {
                 // A half file is never kept: the next attempt starts clean.
                 part.delete()

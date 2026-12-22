@@ -36,8 +36,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -84,8 +87,18 @@ import com.anis.app.ui.icons.anisPainter
 fun PrayerRoute(app: AnisApp) {
     val vm: PrayerViewModel = viewModel(factory = PrayerViewModel.factory(app))
     val state by vm.state.collectAsStateWithLifecycle()
+    // The prayer log is per local day, in the zone the times were computed for.
+    val day = remember(state.times.now) {
+        (state.times.now ?: java.time.ZonedDateTime.now()).toLocalDate().toString()
+    }
+    val logged by app.loggedPrayers(day).collectAsState(initial = emptySet())
+    val scope = rememberCoroutineScope()
     PrayerScreen(
         state = state,
+        logged = logged,
+        onToggleLogged = { prayer ->
+            scope.launch { app.setPrayerLogged(day, prayer.key, prayer.key !in logged) }
+        },
         onMethod = vm::setMethod,
         onShiftOffset = vm::shiftOffset,
         onResetOffset = { prayer -> vm.setOffset(prayer, 0) },
@@ -100,6 +113,8 @@ fun PrayerRoute(app: AnisApp) {
 @Composable
 fun PrayerScreen(
     state: PrayerUiState,
+    logged: Set<String> = emptySet(),
+    onToggleLogged: (Prayer) -> Unit = {},
     onMethod: (String) -> Unit,
     onShiftOffset: (Prayer, Int) -> Unit,
     onResetOffset: (Prayer) -> Unit,
@@ -179,7 +194,15 @@ fun PrayerScreen(
 
             if (times.hasLocation && times.next != null) {
                 SectionTitle(stringResource(R.string.prayer_today))
-                times.entries.forEach { entry -> PrayerRow(entry = entry, next = times.next, now = times.now) }
+                times.entries.forEach { entry ->
+                    PrayerRow(
+                        entry = entry,
+                        next = times.next,
+                        now = times.now,
+                        logged = entry.prayer.key in logged,
+                        onToggleLogged = { onToggleLogged(entry.prayer) }
+                    )
+                }
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = stringResource(R.string.prayer_method, PrayerMethods.label(times.method, arabic)),
@@ -590,7 +613,13 @@ private fun offsetLabel(minutes: Int, arabic: Boolean): String {
 }
 
 @Composable
-private fun PrayerRow(entry: PrayerTimeEntry, next: PrayerTimeEntry?, now: ZonedDateTime?) {
+private fun PrayerRow(
+    entry: PrayerTimeEntry,
+    next: PrayerTimeEntry?,
+    now: ZonedDateTime?,
+    logged: Boolean = false,
+    onToggleLogged: (() -> Unit)? = null
+) {
     val c = AnisTheme.colors
     val arabic = com.anis.app.core.rememberIsArabic()
     val isNext = next != null && entry.prayer == next.prayer && entry.time == next.time
@@ -617,11 +646,30 @@ private fun PrayerRow(entry: PrayerTimeEntry, next: PrayerTimeEntry?, now: Zoned
             color = tint,
             fontWeight = if (isNext) FontWeight.SemiBold else FontWeight.Normal
         )
-        Text(
-            text = formatTime(entry),
-            color = tint,
-            modifier = Modifier.testTag("prayer_time_${entry.prayer.key}")
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            // A small target of its own rather than a clickable row: making the row clickable merges
+            // its semantics and hides the time from anything reading the merged tree.
+            Box(
+                modifier = Modifier
+                    .size(30.dp)
+                    .clip(CircleShape)
+                    .clickable(enabled = onToggleLogged != null) { onToggleLogged?.invoke() }
+                    .testTag("prayer_log_${entry.prayer.key}"),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = if (logged) "✓" else "○",
+                    color = if (logged) c.gold else c.textSecondary,
+                    fontSize = 15.sp
+                )
+            }
+            Spacer(Modifier.size(6.dp))
+            Text(
+                text = formatTime(entry),
+                color = tint,
+                modifier = Modifier.testTag("prayer_time_${entry.prayer.key}")
+            )
+        }
     }
 }
 
