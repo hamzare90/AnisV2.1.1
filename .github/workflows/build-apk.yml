@@ -26,7 +26,7 @@ jobs:
           echo "ANDROID_HOME=$ANDROID_HOME"
           ls "$ANDROID_HOME/platforms" || true
 
-      - name: Install the Android SDK packages compileSdk 37 needs
+      - name: Install the Android SDK packages compileSdk 37.1 needs
         run: |
           set -euo pipefail
           # The runner's bundled cmdline-tools are too old to parse the current SDK repository XML
@@ -39,8 +39,10 @@ jobs:
           mkdir -p "$ANDROID_HOME/cmdline-tools"
           mv "$HOME/cmdline-tools-unpacked/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          yes | "$SDKMANAGER" --licenses > /dev/null || true
-          yes | "$SDKMANAGER" "platforms;android-37.0" "build-tools;37.0.0" "platform-tools"
+          # No `yes |` here: the current tools take no licence prompt, and under pipefail `yes` dies
+          # with SIGPIPE and fails the step.
+          "$SDKMANAGER" --licenses < /dev/null > /dev/null 2>&1 || true
+          "$SDKMANAGER" "platforms;android-37.1" "build-tools;37.0.0" "platform-tools"
 
       - name: Make gradle executable
         run: chmod +x ./gradlew
